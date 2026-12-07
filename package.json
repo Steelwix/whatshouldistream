@@ -1,0 +1,25 @@
+{
+    "devDependencies": {
+        "@babel/core": "^8.1.5",
+        "@babel/preset-env": "^8.1.5",
+        "@hotwired/stimulus": "^3.0.0",
+        "@hotwired/turbo": "^8.0.23",
+        "@symfony/stimulus-bridge": "^3.2.0",
+        "@symfony/ux-turbo": "file:vendor/symfony/ux-turbo/assets",
+        "@symfony/webpack-encore": "^7.2.1",
+        "bootstrap": "^5.3.9",
+        "core-js": "^3.38.0",
+        "regenerator-runtime": "^0.13.9",
+        "typescript": "^6.0.3",
+        "webpack": "^5.74.0",
+        "webpack-cli": "^6.0.1"
+    },
+    "license": "UNLICENSED",
+    "private": true,
+    "scripts": {
+        "dev-server": "encore dev-server",
+        "dev": "encore dev",
+        "watch": "encore dev --watch",
+        "build": "encore production --progress"
+    }
+}

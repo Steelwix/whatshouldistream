@@ -1,0 +1,13 @@
+
+# Run PHP and Node as the owner of the bind-mounted project files so Composer,
+# Encore and PHP-FPM can share var/cache, var/log, vendor and node_modules.
+services:
+  php:
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+
+  node:
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      NPM_CONFIG_CACHE: /tmp/npm-cache

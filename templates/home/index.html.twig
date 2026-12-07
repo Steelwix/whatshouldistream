@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Symfony Turbo Skeleton{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 bg-dark text-light d-flex align-items-center py-5" data-bs-theme="dark">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 720px">
+            <p class="small fw-semibold text-info text-uppercase mb-2">Symfony · Bootstrap · Turbo</p>
+            <h1 class="display-6 fw-bold mb-2">Symfony Turbo Skeleton</h1>
+            <p class="text-white-50 mb-4">Une base simple pour commencer ton projet.</p>
+
+            <section class="border border-secondary rounded-3 bg-black bg-opacity-25 p-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div>
+                        <h2 class="h5 mb-1">Tester Turbo Stream</h2>
+                        <p class="small text-white-50 mb-0">Ajoute un message sans recharger la page.</p>
+                    </div>
+                    <a class="btn btn-info text-dark flex-shrink-0" href="{{ path('app_turbo_load') }}" data-turbo-stream>
+                        Ajouter un message
+                    </a>
+                </div>
+
+                <div id="turbo" class="d-grid gap-2 mt-3" aria-live="polite" aria-relevant="additions"></div>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
