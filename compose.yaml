@@ -9,7 +9,7 @@ services:
       database:
         condition: service_healthy
     networks:
-      - projectname
+      - whatshouldistream
 
   nginx:
     image: nginx:alpine
@@ -21,16 +21,16 @@ services:
     depends_on:
       - php
     networks:
-      - projectname
+      - whatshouldistream
 
   database:
     image: mariadb:11
     ports:
       - "3307:3306"
     environment:
-      MARIADB_DATABASE: projectname
-      MARIADB_USER: projectname
-      MARIADB_PASSWORD: projectname
+      MARIADB_DATABASE: whatshouldistream
+      MARIADB_USER: whatshouldistream
+      MARIADB_PASSWORD: wzdvthnom5
       MARIADB_ROOT_PASSWORD: root
     volumes:
       - database_data:/var/lib/mysql
@@ -40,19 +40,19 @@ services:
       timeout:  5s
       retries:  10
     networks:
-      - projectname
+      - whatshouldistream
 
   redis:
     image: redis:alpine
     networks:
-      - projectname
+      - whatshouldistream
 
   mailpit:
     image: axllent/mailpit:latest
     ports:
       - "8025:8025"
     networks:
-      - projectname
+      - whatshouldistream
 
   node:
     build:
@@ -63,10 +63,10 @@ services:
       - ./:/var/www/html
     command:     npm run dev
     networks:
-      - projectname
+      - whatshouldistream
 
 volumes:
   database_data:
 
 networks:
-  projectname:
+  whatshouldistream:
