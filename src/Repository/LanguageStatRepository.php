@@ -16,6 +16,18 @@ class LanguageStatRepository extends ServiceEntityRepository
         parent::__construct($registry, LanguageStat::class);
     }
 
+    /** @return string[] */
+    public function findDistinctLanguages(): array
+    {
+        $rows = $this->createQueryBuilder('languageStat')
+            ->select('DISTINCT languageStat.language AS language')
+            ->orderBy('languageStat.language', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_column($rows, 'language');
+    }
+
 //    /**
 //     * @return LanguageStat[] Returns an array of LanguageStat objects
 //     */

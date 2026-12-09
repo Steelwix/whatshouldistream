@@ -1,124 +1,138 @@
 <?php
 
-namespace App\Entity;
+    namespace App\Entity;
 
-use App\Repository\StatRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
+    use App\Repository\StatRepository;
+    use Doctrine\Common\Collections\ArrayCollection;
+    use Doctrine\Common\Collections\Collection;
+    use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: StatRepository::class)]
-class Stat
-{
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
-    #[ORM\Column]
-    private ?int $viewers = null;
-
-    #[ORM\Column]
-    private ?int $streamers = null;
-
-    #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
-
-    #[ORM\ManyToOne(inversedBy: 'stats')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Game $game = null;
-
-    /**
-     * @var Collection<int, LanguageStat>
-     */
-    #[ORM\OneToMany(targetEntity: LanguageStat::class, mappedBy: 'stat', orphanRemoval: true)]
-    private Collection $languageStats;
-
-    public function __construct()
+    #[ORM\Entity(repositoryClass: StatRepository::class)]
+    class Stat
     {
-        $this->languageStats = new ArrayCollection();
-    }
+        #[ORM\Id]
+        #[ORM\GeneratedValue]
+        #[ORM\Column]
+        private ?int $id = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+        #[ORM\Column]
+        private ?int $viewers = null;
 
-    public function getViewers(): ?int
-    {
-        return $this->viewers;
-    }
+        #[ORM\Column]
+        private ?int $streamers = null;
 
-    public function setViewers(int $viewers): static
-    {
-        $this->viewers = $viewers;
+        #[ORM\Column]
+        private ?\DateTimeImmutable $createdAt = null;
 
-        return $this;
-    }
+        #[ORM\ManyToOne(inversedBy: 'stats')]
+        #[ORM\JoinColumn(nullable: false)]
+        private ?Game $game = null;
 
-    public function getStreamers(): ?int
-    {
-        return $this->streamers;
-    }
+        /**
+         * @var Collection<int, LanguageStat>
+         */
+        #[ORM\OneToMany(targetEntity: LanguageStat::class, mappedBy: 'stat', orphanRemoval: true)]
+        private Collection $languageStats;
 
-    public function setStreamers(int $streamers): static
-    {
-        $this->streamers = $streamers;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getGame(): ?Game
-    {
-        return $this->game;
-    }
-
-    public function setGame(?Game $game): static
-    {
-        $this->game = $game;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, LanguageStat>
-     */
-    public function getLanguageStats(): Collection
-    {
-        return $this->languageStats;
-    }
-
-    public function addLanguageStat(LanguageStat $languageStat): static
-    {
-        if (!$this->languageStats->contains($languageStat)) {
-            $this->languageStats->add($languageStat);
-            $languageStat->setStat($this);
+        public function __construct()
+        {
+            $this->languageStats = new ArrayCollection();
         }
 
-        return $this;
-    }
+        public function getId(): ?int
+        {
+            return $this->id;
+        }
 
-    public function removeLanguageStat(LanguageStat $languageStat): static
-    {
-        if ($this->languageStats->removeElement($languageStat)) {
-            // set the owning side to null (unless already changed)
-            if ($languageStat->getStat() === $this) {
-                $languageStat->setStat(null);
+        public function getViewers(): ?int
+        {
+            return $this->viewers;
+        }
+
+        public function setViewers(int $viewers): static
+        {
+            $this->viewers = $viewers;
+
+            return $this;
+        }
+
+        public function getStreamers(): ?int
+        {
+            return $this->streamers;
+        }
+
+        public function setStreamers(int $streamers): static
+        {
+            $this->streamers = $streamers;
+
+            return $this;
+        }
+
+        public function getCreatedAt(): ?\DateTimeImmutable
+        {
+            return $this->createdAt;
+        }
+
+        public function setCreatedAt(\DateTimeImmutable $createdAt): static
+        {
+            $this->createdAt = $createdAt;
+
+            return $this;
+        }
+
+        public function getGame(): ?Game
+        {
+            return $this->game;
+        }
+
+        public function setGame(?Game $game): static
+        {
+            $this->game = $game;
+
+            return $this;
+        }
+
+        /**
+         * @return Collection<int, LanguageStat>
+         */
+        public function getLanguageStats(): Collection
+        {
+            return $this->languageStats;
+        }
+
+        public function addLanguageStat(LanguageStat $languageStat): static
+        {
+            if (!$this->languageStats->contains($languageStat)) {
+                $this->languageStats->add($languageStat);
+                $languageStat->setStat($this);
             }
+
+            return $this;
         }
 
-        return $this;
+        public function removeLanguageStat(LanguageStat $languageStat): static
+        {
+            if ($this->languageStats->removeElement($languageStat)) {
+                // set the owning side to null (unless already changed)
+                if ($languageStat->getStat() === $this) {
+                    $languageStat->setStat(null);
+                }
+            }
+
+            return $this;
+        }
+
+        public function calculateScore(): float
+        {
+            $competitionPenalty = exp(
+                -0.5 * max(0, $this->getStreamers() - 5)
+            );
+
+            return $this->getViewers() * $competitionPenalty;
+        }
+
+        public function getRatio(): float
+        {
+            return $this->getViewers() / $this->getStreamers();
+        }
     }
-}

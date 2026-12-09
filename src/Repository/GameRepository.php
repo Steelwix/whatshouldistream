@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Game;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -23,5 +24,93 @@ class GameRepository extends ServiceEntityRepository
             ->setParameter('twitchIds', $twitchIds)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @return Game[]
+     */
+    public function findPageOrderedByLatestScore(int $offset, int $limit, ?string $language = null): array
+    {
+        if ($language === null) {
+            $sql = <<<'SQL'
+            SELECT g.id
+            FROM game g
+            INNER JOIN stat current_stat ON current_stat.game_id = g.id
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM stat newer_stat
+                WHERE newer_stat.game_id = current_stat.game_id
+                  AND (
+                    newer_stat.created_at > current_stat.created_at
+                    OR (newer_stat.created_at = current_stat.created_at AND newer_stat.id > current_stat.id)
+                  )
+            )
+            ORDER BY current_stat.viewers * EXP(-0.5 * GREATEST(0, current_stat.streamers - 5)) DESC, g.id ASC
+            LIMIT :limit OFFSET :offset
+            SQL;
+        } else {
+            $sql = <<<'SQL'
+            SELECT g.id
+            FROM game g
+            INNER JOIN stat current_stat ON current_stat.game_id = g.id
+            INNER JOIN language_stat current_language_stat
+                ON current_language_stat.stat_id = current_stat.id
+               AND current_language_stat.language = :language
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM stat newer_stat
+                INNER JOIN language_stat newer_language_stat
+                    ON newer_language_stat.stat_id = newer_stat.id
+                   AND newer_language_stat.language = :newerLanguage
+                WHERE newer_stat.game_id = current_stat.game_id
+                  AND (
+                    newer_stat.created_at > current_stat.created_at
+                    OR (newer_stat.created_at = current_stat.created_at AND newer_stat.id > current_stat.id)
+                  )
+            )
+            ORDER BY current_stat.viewers * EXP(-0.5 * GREATEST(0, current_language_stat.streamers - 5)) DESC, g.id ASC
+            LIMIT :limit OFFSET :offset
+            SQL;
+        }
+
+        $params = ['limit' => $limit, 'offset' => $offset];
+        $types = ['limit' => ParameterType::INTEGER, 'offset' => ParameterType::INTEGER];
+
+        if ($language !== null) {
+            $params['language'] = $language;
+            $params['newerLanguage'] = $language;
+        }
+
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            $sql,
+            $params,
+            $types + ($language === null ? [] : [
+                'language' => ParameterType::STRING,
+                'newerLanguage' => ParameterType::STRING,
+            ]),
+        );
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $games = $this->createQueryBuilder('g')
+            ->select('DISTINCT g, stat, languageStat')
+            ->leftJoin('g.stats', 'stat')
+            ->leftJoin('stat.languageStats', 'languageStat')
+            ->andWhere('g.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+
+        $gamesById = [];
+        foreach ($games as $game) {
+            $gamesById[$game->getId()] = $game;
+        }
+
+        return array_values(array_map(
+            static fn (int|string $id): Game => $gamesById[(int) $id],
+            $ids,
+        ));
     }
 }

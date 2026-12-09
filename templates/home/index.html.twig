@@ -1,29 +1,56 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Symfony Turbo Skeleton{% endblock %}
+{% block title %}Statistiques Twitch{% endblock %}
 
 {% block body %}
-<main class="min-vh-100 bg-dark text-light d-flex align-items-center py-5" data-bs-theme="dark">
-    <div class="container">
-        <div class="mx-auto" style="max-width: 720px">
-            <p class="small fw-semibold text-info text-uppercase mb-2">Symfony · Bootstrap · Turbo</p>
-            <h1 class="display-6 fw-bold mb-2">Symfony Turbo Skeleton</h1>
-            <p class="text-white-50 mb-4">Une base simple pour commencer ton projet.</p>
-
-            <section class="border border-secondary rounded-3 bg-black bg-opacity-25 p-4">
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+    <main class="min-vh-100 text-light py-5" data-bs-theme="dark" style="background: radial-gradient(ellipse at top left, rgba(13, 202, 240, .13), transparent 38%), linear-gradient(145deg, #090d16, #111827 55%, #090d16)">
+        <div class="container">
+            <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
+                <div>
+                    <span class="badge rounded-pill text-bg-info text-dark px-3 py-2 mb-3">TWITCH · OPPORTUNITÉS</span>
+                    <h1 class="display-4 fw-bold mb-2">Quelle catégorie streamer ?</h1>
+                    <p class="fs-5 text-white-50 mb-0">
+                        {% if selectedLanguage == 'all' %}
+                            Classement global selon le dernier relevé.
+                        {% else %}
+                            Classement {{ selectedLanguage|upper }} : audience globale et concurrence dans cette langue.
+                        {% endif %}
+                    </p>
+                </div>
+                <form method="get" action="{{ path('app_home') }}" class="d-flex align-items-end gap-2">
                     <div>
-                        <h2 class="h5 mb-1">Tester Turbo Stream</h2>
-                        <p class="small text-white-50 mb-0">Ajoute un message sans recharger la page.</p>
+                        <label for="language-filter" class="form-label small text-white-50 mb-1">Langue</label>
+                        <select id="language-filter" name="language" class="form-select">
+                            <option value="all" {{ selectedLanguage == 'all' ? 'selected' : '' }}>Toutes</option>
+                            {% for language in languages %}
+                                <option value="{{ language }}" {{ selectedLanguage == language ? 'selected' : '' }}>{{ language|upper }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <a class="btn btn-info text-dark flex-shrink-0" href="{{ path('app_twitch_build_stats') }}" data-turbo-stream>
-                        Lancer la requete de bilan
-                    </a>
+                    <button class="btn btn-info text-dark fw-semibold" type="submit">Filtrer</button>
+                </form>
+            </header>
+
+            {% if games is empty %}
+                <div class="alert alert-secondary border-secondary bg-black bg-opacity-25 p-4" role="status">
+                    {% if selectedLanguage == 'all' %}
+                        Aucune statistique de jeu à afficher.
+                    {% else %}
+                        Aucune statistique disponible en {{ selectedLanguage|upper }}.
+                    {% endif %}
+                </div>
+            {% else %}
+                <div id="game-list" class="d-grid gap-4 gap-lg-5">
+                    {% include 'home/_game_cards.html.twig' with {games: games, rankOffset: 0, selectedLanguage: selectedLanguage} only %}
                 </div>
 
-                <div id="turbo" class="d-grid gap-2 mt-3" aria-live="polite" aria-relevant="additions"></div>
-            </section>
+                {% if nextUrl %}
+                    <div class="text-center py-5" data-controller="infinite-scroll" data-infinite-scroll-url-value="{{ nextUrl }}">
+                        <span class="text-white-50" data-infinite-scroll-target="status">Défile vers le bas pour charger la suite…</span>
+                        <button class="btn btn-outline-info btn-sm ms-2 d-none" type="button" data-infinite-scroll-target="retryButton" data-action="infinite-scroll#retry">Réessayer</button>
+                    </div>
+                {% endif %}
+            {% endif %}
         </div>
-    </div>
-</main>
+    </main>
 {% endblock %}

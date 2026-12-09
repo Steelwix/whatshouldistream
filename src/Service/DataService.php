@@ -43,12 +43,5 @@
             return $stats;
         }
 
-        private function calculateScore(int $overallViewers, int $languageStreamers): float
-        {
-            $competitionPenalty = exp(
-                -0.5 * max(0, $languageStreamers - 5)
-            );
 
-            return $overallViewers * $competitionPenalty;
-        }
     }
