@@ -70,6 +70,8 @@
 
         public function getStreams(array $params = []): array
         {
+            $streamers = [];
+            $cursor = null;
             $options = [
                 'headers' => [
                     'Authorization' => 'Bearer ' . $this->twitchAuthService->getOauthToken(),
@@ -87,9 +89,21 @@
             if (isset($params['language'])) {
                 $options['query']['language'] = strtolower($params['language']);
             }
+            do {
 
-            $response = $this->client->request('GET', self::GET_STREAMS, $options);
+                if ($cursor !== null) {
+                    $options['query']['after'] = $cursor;
+                }
 
-            return $response->toArray();
+
+                $response = $this->client->request('GET', self::GET_STREAMS, $options);
+                $page = $response->toArray();
+                $streamers = array_merge($streamers, $page['data']);
+
+                $cursor = $page['pagination']['cursor'] ?? null;
+
+            } while ($cursor !== null);
+
+            return $streamers;
         }
     }

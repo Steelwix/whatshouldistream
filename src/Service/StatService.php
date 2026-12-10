@@ -2,6 +2,7 @@
 
     namespace App\Service;
 
+    use App\Entity\Game;
     use App\Entity\LanguageStat;
     use App\Entity\Stat;
     use Doctrine\ORM\EntityManagerInterface;
@@ -11,24 +12,28 @@
         public function __construct(private EntityManagerInterface $em){
         }
 
-        public function saveStat(array $data, string $language = null){
+        public function saveStat(Game $game, array $data){
             $stat = new Stat();
-
-            $stat->setGame($data['game']);
+            $stat->setGame($game);
             $stat->setCreatedAt(new \DateTimeImmutable());
-            $stat->setStreamers($data['overallStreamers']);
-            $stat->setViewers($data['overallViewers']);
+            $stat->setStreamers($data['streamers_count']);
+            $stat->setViewers($data['viewers_count']);
 
             $this->em->persist($stat);
+            foreach ($data['languages'] as $language => $languageData){
 
-            if($language){
+                if(strlen($language) > 2){
+                    continue;
+                }
+
                 $languageStat = new LanguageStat();
                 $languageStat->setLanguage($language);
                 $languageStat->setStat($stat);
-                $languageStat->setStreamers($data['languageStreamers']);
-                $languageStat->setViewers($data['languageViewers']);
+                $languageStat->setStreamers($languageData['streamers_count']);
+                $languageStat->setViewers($languageData['viewers_count']);
 
                 $this->em->persist($languageStat);
             }
+
         }
     }
