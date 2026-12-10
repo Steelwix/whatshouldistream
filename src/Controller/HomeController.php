@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Users;
 use App\Repository\GameRepository;
 use App\Repository\LanguageStatRepository;
+use App\Repository\StatRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,8 +15,8 @@ class HomeController extends AbstractController
 {
     private const int PAGE_SIZE = 12;
 
-    #[Route('/', name: 'app_home')]
-    public function home(Request $request, GameRepository $gameRepository, LanguageStatRepository $languageStatRepository): Response
+    #[Route('/games', name: 'app_explore_games')]
+    public function exploreGames(Request $request, GameRepository $gameRepository, LanguageStatRepository $languageStatRepository): Response
     {
         $languages = $languageStatRepository->findDistinctLanguages();
         $user = $this->getUser();
@@ -70,6 +71,51 @@ class HomeController extends AbstractController
         return $response;
     }
 
+    #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function home(GameRepository $gameRepository, StatRepository $statRepository): Response
+    {
+        $featuredGame = $gameRepository->findLatestGameByViewerCount();
+        $featuredGraph = $featuredGame === null
+            ? null
+            : $this->buildLatestViewerGraph($statRepository->findBy(['game' => $featuredGame], ['createdAt' => 'ASC', 'id' => 'ASC']));
+
+        return $this->render('home/landing.html.twig', [
+            'featuredGame' => $featuredGame,
+            'featuredGraph' => $featuredGraph,
+        ]);
+    }
+
+    /** @param list<\App\Entity\Stat> $stats
+     *  @return array{points: list<array{createdAt: mixed, viewers: int, x: float, y: float}>, chartPath: string, gridLines: list<array{y: float, value: float}>}
+     */
+    private function buildLatestViewerGraph(array $stats): array
+    {
+        $maxViewers = max(1, ...array_map(static fn ($stat): int => (int) ($stat->getViewers() ?? 0), $stats));
+        $lastIndex = count($stats) - 1;
+        $points = [];
+        $pathParts = [];
+
+        foreach ($stats as $index => $stat) {
+            $point = [
+                'createdAt' => $stat->getCreatedAt(),
+                'viewers' => (int) ($stat->getViewers() ?? 0),
+                'x' => $lastIndex === 0 ? 320.0 : 34 + ($index / $lastIndex) * 572,
+                'y' => 178 - (($stat->getViewers() ?? 0) / $maxViewers) * 146,
+            ];
+            $points[] = $point;
+            $pathParts[] = sprintf('%s %.2f %.2f', $index === 0 ? 'M' : 'L', $point['x'], $point['y']);
+        }
+
+        $gridLines = [];
+        foreach ([0, 0.25, 0.5, 0.75, 1] as $fraction) {
+            $gridLines[] = [
+                'y' => 178 - ($fraction * 146),
+                'value' => $maxViewers * $fraction,
+            ];
+        }
+
+        return ['points' => $points, 'chartPath' => implode(' ', $pathParts), 'gridLines' => $gridLines];
+    }
 
 
     /** @return array{0: array, 1: int|null} */

@@ -54,6 +54,6 @@ final class FavoriteController extends AbstractController
             $routeParameters['q'] = trim($searchQuery);
         }
 
-        return $this->redirectToRoute('app_home', $routeParameters);
+        return $this->redirectToRoute('app_explore_games', $routeParameters);
     }
 }

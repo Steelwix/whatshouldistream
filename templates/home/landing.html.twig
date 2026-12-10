@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}WhatShouldIStream · Find your next game{% endblock %}
+
+{% block body %}
+    <main class="landing-page text-light" data-bs-theme="dark">
+        <div class="container landing-container py-5">
+            <div class="row g-4 g-lg-5 align-items-center landing-hero">
+                <section class="col-12 col-lg-6 landing-copy">
+                    <h1 class="landing-title">Small streamer?<br><span>Find the game that will give you the most visibility</span></h1>
+                    <p class="landing-lede"><strong>WhatshouldIstream</strong> will compare Twitch audience and competition, explore language-specific opportunities, and recommend you the best category at any given time</p>
+                </section>
+
+                <div class="col-12 col-lg-6 landing-featured-game">
+                    {% if featuredGame %}
+                        {% include 'home/_landing_game_graph.html.twig' with {game: featuredGame, graph: featuredGraph} only %}
+                    {% else %}
+                        <div class="alert alert-secondary border-secondary bg-black bg-opacity-25 p-4" role="status">
+                            No game stats to display yet.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12 text-center">
+                    <a href="{{ path('app_explore_games') }}" class="btn btn-info text-white fw-semibold landing-primary-cta">Explore the best Twitch categories <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+
+            <section class="row mt-5" id="about">
+                <div class="col-12 col-lg-6 landing-inline-about">
+                    <p class="landing-eyebrow">ABOUT WHATSHOULDISTREAM</p>
+                    <h2>How it works</h2>
+                    <div class="landing-about-copy">
+                        <p><strong>WhatShouldIStream</strong> scans the activity and audiences of every category on Twitch several times a day, and compiles this data to help smaller streamers choose a category that will give them more visibility.</p>
+                        <p>Indeed, when you don't even have 100 followers, there is little point in streaming League of Legends or Valorant, given how many other streamers you are competing with.</p>
+                        <p>As a small content creator, I have managed to have very successful streams from time to time by following an approach that I automated with this website.</p>
+                        <p>Obviously, the best strategy today is still to post short-form replays on social media, but streaming in a category with little competition in your language can also be an opportunity to find an audience that is already engaged on Twitch.</p>
+                        <p>Categories are ranked according to a potential audience score (SAP), which helps estimate whether a category has many viewers while having little competition in your language.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="about-graph-placeholder" role="img" aria-label="Graph placeholder">
+                        <p class="landing-eyebrow">GRAPH</p>
+                        <div class="about-graph-canvas">
+                            <span>Chart placeholder</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+{% endblock %}

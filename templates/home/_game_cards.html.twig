@@ -63,13 +63,11 @@
                                 <span class="score-sparks" aria-hidden="true"><span class="score-spark"></span><span class="score-spark"></span><span class="score-spark"></span><span class="score-spark"></span></span>
                             {% endif %}
                             <div class="score-card-content">
-                            <div class="small text-uppercase text-info fw-semibold" title="Stream Atractivity Points">{{ selectedLanguage == 'all' ? 'Global SAP' : selectedLanguage|upper ~ ' SAP' }}</div>
                             <div class="display-6 fw-bold text-info lh-1 mt-1">
                                 {{ scoreValue|number_format(0, '.', ',') }}
                             </div>
-                            {% if selectedLanguage != 'all' %}
-                                <div class="small text-white-50 mt-2">global audience · {{ selectedLanguage|upper }} competition</div>
-                            {% endif %}
+                                <div class="small text-uppercase text-info fw-semibold" title="Stream Atractivity Points">{{ selectedLanguage == 'all' ? 'SAP' : selectedLanguage|upper ~ ' SAP' }}</div>
+
                             </div>
                         </div>
                     </div>
@@ -83,7 +81,6 @@
                                         <th scope="col">Viewers</th>
                                         <th scope="col">Streamers</th>
                                         <th scope="col">Ratio</th>
-                                        <th scope="col">By language</th>
                                     {% else %}
                                         <th scope="col">{{ selectedLanguage|upper }} viewers</th>
                                         <th scope="col">{{ selectedLanguage|upper }} streamers</th>
@@ -102,23 +99,6 @@
                                             <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
                                             <td>{{ stat.streamers >= 100 ? '+100' : stat.streamers|number_format(0, '.', ',') }}</td>
                                             <td>{% if stat.streamers > 0 %}{{ stat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
-                                            <td>
-                                                {% if stat.languageStats is empty %}
-                                                    <span class="text-white-50">—</span>
-                                                {% else %}
-                                                    <div class="d-grid gap-2">
-                                                        {% for languageStat in stat.languageStats %}
-                                                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                                                <span class="badge rounded-pill text-bg-info text-dark">{{ languageStat.language|upper }}</span>
-                                                                <span>{{ languageStat.viewers|number_format(0, '.', ',') }} viewers</span>
-                                                                <span class="text-white-50">/</span>
-                                                                <span>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, '.', ',') }} streamers</span>
-                                                                <span class="small text-white-50">ratio {% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</span>
-                                                            </div>
-                                                        {% endfor %}
-                                                    </div>
-                                                {% endif %}
-                                            </td>
                                         {% else %}
                                             <td>{{ languageStat.viewers|number_format(0, '.', ',') }}</td>
                                             <td>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, '.', ',') }}</td>

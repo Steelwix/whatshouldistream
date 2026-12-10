@@ -17,7 +17,7 @@
                         {% endif %}
                     </p>
                 </div>
-                <form method="get" action="{{ path('app_home') }}" class="d-flex flex-wrap align-items-end gap-2">
+                <form method="get" action="{{ path('app_explore_games') }}" class="d-flex flex-wrap align-items-end gap-2">
                     <div class="flex-grow-1" style="min-width: 220px">
                         <label for="game-search" class="form-label small text-white-50 mb-1">Search games</label>
                         <input id="game-search" type="search" name="q" value="{{ searchQuery }}" class="form-control" placeholder="Game title">

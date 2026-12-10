@@ -26,6 +26,46 @@ class GameRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findLatestGameByViewerCount(): ?Game
+    {
+        $sql = <<<'SQL'
+            SELECT g.id
+            FROM game g
+            INNER JOIN stat latest_stat ON latest_stat.game_id = g.id
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM stat newer_stat
+                WHERE newer_stat.game_id = latest_stat.game_id
+                  AND (
+                    newer_stat.created_at > latest_stat.created_at
+                    OR (newer_stat.created_at = latest_stat.created_at AND newer_stat.id > latest_stat.id)
+                  )
+            )
+              AND g.id = (
+                    SELECT MIN(duplicate_game.id)
+                    FROM game duplicate_game
+                    WHERE duplicate_game.twitch_id = g.twitch_id
+                      AND EXISTS (SELECT 1 FROM stat duplicate_stat WHERE duplicate_stat.game_id = duplicate_game.id)
+              )
+            ORDER BY latest_stat.viewers DESC, g.id ASC
+            LIMIT 1
+            SQL;
+
+        $id = $this->getEntityManager()->getConnection()->fetchOne($sql);
+        if ($id === false) {
+            return null;
+        }
+
+        return $this->createQueryBuilder('g')
+            ->select('DISTINCT g, stat, languageStat')
+            ->leftJoin('g.stats', 'stat')
+            ->leftJoin('stat.languageStats', 'languageStat')
+            ->andWhere('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     /**
      * @return Game[]
      */
