@@ -85,7 +85,7 @@
             }
 
             if (isset($params['language'])) {
-                $options['query']['language'] = $params['language'];
+                $options['query']['language'] = strtolower($params['language']);
             }
 
             $response = $this->client->request('GET', self::GET_STREAMS, $options);

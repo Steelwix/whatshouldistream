@@ -81,11 +81,7 @@ class LanguageStat
 
     public function calculateScore(): float
     {
-        $competitionPenalty = exp(
-            -0.5 * max(0, $this->getStreamers() - 5)
-        );
-
-        return $this->getStat()->getViewers() * $competitionPenalty;
+        return $this->getStat()->calculateScore($this->getStreamers());
     }
 
     public function getRatio(): float

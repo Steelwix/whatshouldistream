@@ -1,0 +1,11 @@
+<turbo-stream action="replace" target="game-card-{{ game.id }}">
+    <template>
+        {% include 'home/_game_cards.html.twig' with {
+            games: [game],
+            rankOffset: rank - 1,
+            selectedLanguage: selectedLanguage,
+            favoritesOnly: favoritesOnly,
+            searchQuery: searchQuery
+        } only %}
+    </template>
+</turbo-stream>

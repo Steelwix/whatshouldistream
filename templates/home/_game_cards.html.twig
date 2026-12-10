@@ -1,12 +1,14 @@
 {% for game in games %}
     {% set statsNewestFirst = game.stats
-        |filter(stat => selectedLanguage == 'all' or stat.languageStats|filter(languageStat => languageStat.language == selectedLanguage)|length > 0)
+        |filter(stat => selectedLanguage == 'all' or stat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper)|length > 0)
         |sort((a, b) => b.createdAt <=> a.createdAt) %}
+    {% if statsNewestFirst is not empty %}
     {% set latestStat = statsNewestFirst|first %}
-    {% set latestLanguageStats = latestStat.languageStats|filter(languageStat => languageStat.language == selectedLanguage) %}
+    {% set latestLanguageStats = latestStat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper) %}
     {% set latestLanguageStat = latestLanguageStats|first %}
+    {% set scoreValue = selectedLanguage == 'all' ? latestStat.calculateScore() : latestLanguageStat.calculateScore() %}
 
-    <section class="card border-secondary rounded-4 overflow-hidden shadow-lg" aria-labelledby="game-{{ game.id }}" style="background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 48%), #111827">
+    <section id="game-card-{{ game.id }}" class="card border-secondary rounded-4 overflow-hidden shadow-lg" aria-labelledby="game-{{ game.id }}" style="background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 48%), #111827">
         <div class="row g-0">
             <div class="col-5 col-md-4 col-xl-3 position-relative">
                 {% if game.boxArtUrl %}
@@ -46,22 +48,29 @@
                         <div>
                             <p class="small text-uppercase text-info fw-semibold mb-2">Recommended game</p>
                             <h2 class="h2 fw-bold mb-1" id="game-{{ game.id }}">{{ game.name }}</h2>
+                            <a
+                                href="{{ path('app_graph_game', {id: game.id, language: selectedLanguage, rank: rankOffset + loop.index, favoritesOnly: favoritesOnly ? 1 : 0, q: searchQuery|default('')}) }}"
+                                class="btn btn-outline-info btn-sm mt-2"
+                                data-turbo-stream
+                                aria-label="View graph for {{ game.name }}"
+                            >View graph</a>
                             <p class="small text-white-50 mb-0">
                                 Latest {{ selectedLanguage == 'all' ? 'global' : selectedLanguage|upper }} stats · {{ latestStat.createdAt ? latestStat.createdAt|date('M j, Y · H:i') : 'date unknown' }}
                             </p>
                         </div>
-                        <div class="rounded-4 border border-info border-opacity-50 bg-info bg-opacity-10 px-4 py-3 text-lg-end">
-                            <div class="small text-uppercase text-info fw-semibold">{{ selectedLanguage == 'all' ? 'Global score' : selectedLanguage|upper ~ ' score' }}</div>
+                        <div class="score-card rounded-4 border border-info border-opacity-50 px-4 py-3 text-lg-end{{ scoreValue > 10000 ? ' score-card--hot' : '' }}">
+                            {% if scoreValue > 10000 %}
+                                <span class="score-sparks" aria-hidden="true"><span class="score-spark"></span><span class="score-spark"></span><span class="score-spark"></span><span class="score-spark"></span></span>
+                            {% endif %}
+                            <div class="score-card-content">
+                            <div class="small text-uppercase text-info fw-semibold" title="Stream Atractivity Points">{{ selectedLanguage == 'all' ? 'Global SAP' : selectedLanguage|upper ~ ' SAP' }}</div>
                             <div class="display-6 fw-bold text-info lh-1 mt-1">
-                                {% if selectedLanguage == 'all' %}
-                                    {{ latestStat.calculateScore()|number_format(0, '.', ',') }}
-                                {% else %}
-                                    {{ latestLanguageStat.calculateScore()|number_format(0, '.', ',') }}
-                                {% endif %}
+                                {{ scoreValue|number_format(0, '.', ',') }}
                             </div>
                             {% if selectedLanguage != 'all' %}
                                 <div class="small text-white-50 mt-2">global audience · {{ selectedLanguage|upper }} competition</div>
                             {% endif %}
+                            </div>
                         </div>
                     </div>
 
@@ -85,7 +94,7 @@
                             </thead>
                             <tbody>
                                 {% for stat in statsNewestFirst %}
-                                    {% set languageStats = stat.languageStats|filter(languageStat => languageStat.language == selectedLanguage) %}
+                                    {% set languageStats = stat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper) %}
                                     {% set languageStat = languageStats|first %}
                                     <tr>
                                         <td class="text-nowrap">{{ stat.createdAt ? stat.createdAt|date('M j, Y H:i') : '—' }}</td>
@@ -125,4 +134,5 @@
             </div>
         </div>
     </section>
+    {% endif %}
 {% endfor %}

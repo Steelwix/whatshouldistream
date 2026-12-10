@@ -122,11 +122,16 @@
             return $this;
         }
 
-        public function calculateScore(): float
+        public function calculateScore(?int $languageStreamers = null): float
         {
-            $competitionPenalty = exp(
-                -0.5 * max(0, $this->getStreamers() - 5)
-            );
+            if ($languageStreamers === null) {
+                $languageStreamers = $this->getStreamers();
+            }
+            $competitionPenalty = exp(-0.15 * $languageStreamers);
+
+            if ($languageStreamers >= 5) {
+                $competitionPenalty *= 0.2;
+            }
 
             return $this->getViewers() * $competitionPenalty;
         }

@@ -86,25 +86,12 @@ final class BuildTwitchStatsCommand extends Command
 
 
 
-        $table = new Table($output);
-        $table->setHeaders(['Game', 'Viewers', 'Streamers', strtoupper($language).' viewers', strtoupper($language).' streamers', 'Viewer/Streamer Ratio',strtoupper($language) . 'Viewer/Streamer Ratio', 'Recommandation score' ]);
 
         foreach ($stats as $stat) {
             $this->statService->saveStat($stat, $language);
-            $table->addRow([
-                $stat['game']->getName(),
-                $stat['overallViewers'],
-                $stat['overallStreamers'],
-                $stat['languageViewers'],
-                $stat['languageStreamers'],
-                $stat['ratio'],
-                $stat['languageRatio'],
-                $stat['score'],
-            ]);
         }
 
         $this->em->flush();
-        $table->render();
 
         return Command::SUCCESS;
     }

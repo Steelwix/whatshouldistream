@@ -39,7 +39,14 @@ final class GetGamesCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $games = $this->twitchApiService->getGames();
+        $seenTwitchIds = [];
         foreach ($games as $game) {
+            $twitchId = (string) $game['id'];
+            if (isset($seenTwitchIds[$twitchId])) {
+                continue;
+            }
+
+            $seenTwitchIds[$twitchId] = true;
             $this->gameService->saveGame($game);
         }
         $this->em->flush();

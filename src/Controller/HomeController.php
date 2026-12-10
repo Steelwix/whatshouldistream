@@ -9,11 +9,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\UX\Turbo\TurboStreamResponse;
 
 class HomeController extends AbstractController
 {
-    private const PAGE_SIZE = 12;
+    private const int PAGE_SIZE = 12;
 
     #[Route('/', name: 'app_home')]
     public function home(Request $request, GameRepository $gameRepository, LanguageStatRepository $languageStatRepository): Response
@@ -71,11 +70,7 @@ class HomeController extends AbstractController
         return $response;
     }
 
-    #[Route('/turbo', name: 'app_turbo_load')]
-    public function turboLoad(): TurboStreamResponse
-    {
-        return new TurboStreamResponse($this->renderView('home/turbo.html.twig'));
-    }
+
 
     /** @return array{0: array, 1: int|null} */
     private function getGamesPage(
@@ -109,12 +104,19 @@ class HomeController extends AbstractController
         $language = $request->query->get('language');
 
         if ($language === null) {
+            $defaultLanguage = $defaultLanguage === null ? null : strtoupper(trim($defaultLanguage));
+
             return $defaultLanguage !== null && in_array($defaultLanguage, $availableLanguages, true)
                 ? $defaultLanguage
                 : null;
         }
 
-        if (!is_string($language) || $language === 'all') {
+        if (!is_string($language)) {
+            return null;
+        }
+
+        $language = strtoupper(trim($language));
+        if ($language === '' || $language === 'ALL') {
             return null;
         }
 

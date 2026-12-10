@@ -30,14 +30,6 @@
                 $stats[$i]['languageViewers'] = $languageViewers;
                 $stats[$i]['languageStreamers'] = $languageStreamers;
                 $stats[$i]['overallStreamers'] = $overallStreamers;
-                $stats[$i]['ratio'] = $overallStreamers > 0
-                    ? $overallViewers / $overallStreamers
-                    : 0;
-
-                $stats[$i]['languageRatio'] = $languageStreamers > 0
-                    ? $languageViewers / $languageStreamers
-                    : 0;
-                $stats[$i]['score'] = $this->calculateScore($overallViewers, $languageStreamers);
             }
 
             return $stats;

@@ -1,7 +1,7 @@
 <header class="site-header">
     <nav class="container site-nav" aria-label="Main navigation">
         <a href="{{ path('app_home') }}" class="site-brand" aria-label="WhatShouldIStream home">
-            <span class="site-brand-mark" aria-hidden="true">W</span>
+            <img src="{{ asset('images/wsislogo.png') }}" alt="" class="site-brand-logo" aria-hidden="true">
             <span class="site-brand-copy">
                 <span class="site-brand-name">WhatShouldIStream</span>
                 <span class="site-brand-tagline">Find your next game</span>
@@ -9,7 +9,7 @@
         </a>
 
         <div class="site-nav-actions">
-            <a href="{{ path('app_home') }}" class="site-nav-link{% if app.request.attributes.get('_route') == 'app_home' %} is-active{% endif %}">Discover</a>
+{#            <a href="{{ path('app_home') }}" class="site-nav-link{% if app.request.attributes.get('_route') == 'app_home' %} is-active{% endif %}">Discover</a>#}
             {% if app.user %}
                 <a class="site-user" href="{{ path('app_user_edit') }}" aria-label="Edit profile for {{ app.user.username }}"><span class="site-user-dot" aria-hidden="true"></span>{{ app.user.username }} <span aria-hidden="true">↗</span></a>
                 <form action="{{ path('app_logout') }}" method="post" class="m-0">

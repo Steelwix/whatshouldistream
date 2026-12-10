@@ -52,7 +52,13 @@ class GameRepository extends ServiceEntityRepository
                     OR (newer_stat.created_at = current_stat.created_at AND newer_stat.id > current_stat.id)
                   )
             )
-            ORDER BY current_stat.viewers * EXP(-0.5 * GREATEST(0, current_stat.streamers - 5)) DESC, g.id ASC
+              AND g.id = (
+                    SELECT MIN(duplicate_game.id)
+                    FROM game duplicate_game
+                    WHERE duplicate_game.twitch_id = g.twitch_id
+                      AND EXISTS (SELECT 1 FROM stat duplicate_stat WHERE duplicate_stat.game_id = duplicate_game.id)
+              )
+            ORDER BY current_stat.viewers * EXP(-0.15 * current_stat.streamers) * CASE WHEN current_stat.streamers >= 5 THEN 0.2 ELSE 1 END DESC, g.id ASC
             LIMIT :limit OFFSET :offset
             SQL;
         } else {
@@ -62,20 +68,39 @@ class GameRepository extends ServiceEntityRepository
             INNER JOIN stat current_stat ON current_stat.game_id = g.id
             INNER JOIN language_stat current_language_stat
                 ON current_language_stat.stat_id = current_stat.id
-               AND current_language_stat.language = :language
+               AND UPPER(current_language_stat.language) = :language
+               AND current_language_stat.id = (
+                    SELECT MAX(duplicate_language_stat.id)
+                    FROM language_stat duplicate_language_stat
+                    WHERE duplicate_language_stat.stat_id = current_stat.id
+                      AND UPPER(duplicate_language_stat.language) = UPPER(current_language_stat.language)
+               )
             WHERE NOT EXISTS (
                 SELECT 1
                 FROM stat newer_stat
                 INNER JOIN language_stat newer_language_stat
                     ON newer_language_stat.stat_id = newer_stat.id
-                   AND newer_language_stat.language = :newerLanguage
+                   AND UPPER(newer_language_stat.language) = :newerLanguage
                 WHERE newer_stat.game_id = current_stat.game_id
                   AND (
                     newer_stat.created_at > current_stat.created_at
                     OR (newer_stat.created_at = current_stat.created_at AND newer_stat.id > current_stat.id)
                   )
             )
-            ORDER BY current_stat.viewers * EXP(-0.5 * GREATEST(0, current_language_stat.streamers - 5)) DESC, g.id ASC
+              AND g.id = (
+                    SELECT MIN(duplicate_game.id)
+                    FROM game duplicate_game
+                    WHERE duplicate_game.twitch_id = g.twitch_id
+                      AND EXISTS (
+                            SELECT 1
+                            FROM stat duplicate_stat
+                            INNER JOIN language_stat duplicate_language_stat
+                                ON duplicate_language_stat.stat_id = duplicate_stat.id
+                            WHERE duplicate_stat.game_id = duplicate_game.id
+                              AND UPPER(duplicate_language_stat.language) = UPPER(current_language_stat.language)
+                      )
+              )
+            ORDER BY current_stat.viewers * EXP(-0.15 * current_language_stat.streamers) * CASE WHEN current_language_stat.streamers >= 5 THEN 0.2 ELSE 1 END DESC, g.id ASC
             LIMIT :limit OFFSET :offset
             SQL;
         }

@@ -25,7 +25,15 @@ class LanguageStatRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_column($rows, 'language');
+        $languages = array_map(
+            static fn (string $language): string => strtoupper(trim($language)),
+            array_column($rows, 'language'),
+        );
+
+        $languages = array_values(array_unique($languages));
+        sort($languages, SORT_STRING);
+
+        return $languages;
     }
 
 //    /**

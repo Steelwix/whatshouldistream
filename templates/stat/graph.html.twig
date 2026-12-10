@@ -1,0 +1,86 @@
+<turbo-stream action="replace" target="game-card-{{ game.id }}">
+    <template>
+        <section id="game-card-{{ game.id }}" class="card border-secondary rounded-4 overflow-hidden shadow-lg graph-card" aria-labelledby="graph-title-{{ game.id }}">
+            <div class="card-body p-3 p-md-4 p-xl-5">
+                <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <p class="small text-uppercase text-info fw-semibold mb-2">Game history</p>
+                        <h2 class="h2 fw-bold mb-1" id="graph-title-{{ game.id }}">{{ game.name }}</h2>
+                        <p class="small text-white-50 mb-0">{{ metricLabel }} · {{ selectedLanguage == 'all' ? 'General' : selectedLanguage|upper }} · {{ points|length }} data points</p>
+                    </div>
+                    <a
+                        href="{{ path('app_graph_restore', {id: game.id, language: selectedLanguage, rank: rank, favoritesOnly: favoritesOnly ? 1 : 0, q: searchQuery}) }}"
+                        class="btn btn-outline-light btn-sm"
+                        data-turbo-stream
+                    ><span aria-hidden="true">×</span> Close graph</a>
+                </header>
+
+                <form method="get" action="{{ path('app_graph_game', {id: game.id}) }}" class="graph-controls d-flex flex-wrap align-items-end gap-3 mb-4" data-turbo-stream>
+                    <input type="hidden" name="rank" value="{{ rank }}">
+                    <input type="hidden" name="favoritesOnly" value="{{ favoritesOnly ? '1' : '0' }}">
+                    <input type="hidden" name="q" value="{{ searchQuery }}">
+                    <div>
+                        <label for="graph-metric-{{ game.id }}" class="form-label small text-white-50 mb-1">Metric</label>
+                        <select id="graph-metric-{{ game.id }}" name="metric" class="form-select">
+                            <option value="score" title="Stream Atractivity Points" {{ selectedMetric == 'score' ? 'selected' : '' }}>SAP</option>
+                            <option value="viewers" {{ selectedMetric == 'viewers' ? 'selected' : '' }}>Viewers</option>
+                            <option value="streamers" {{ selectedMetric == 'streamers' ? 'selected' : '' }}>Streamers</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="graph-language-{{ game.id }}" class="form-label small text-white-50 mb-1">Scope</label>
+                        <select id="graph-language-{{ game.id }}" name="language" class="form-select">
+                            <option value="all" {{ selectedLanguage == 'all' ? 'selected' : '' }}>General</option>
+                            {% for code, label in availableLanguages %}
+                                <option value="{{ code }}" {{ selectedLanguage == code ? 'selected' : '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-info text-white fw-semibold" type="submit">Update graph</button>
+                </form>
+
+                <p class="small text-white-50 mb-4">
+                    {% if selectedMetric == 'score' and selectedLanguage == 'all' %}
+                        General SAP (Stream Atractivity Points) uses global viewers and global streamer competition.
+                    {% elseif selectedMetric == 'score' %}
+                        {{ selectedLanguage|upper }} SAP uses global viewers and {{ selectedLanguage|upper }} streamer competition.
+                    {% elseif selectedLanguage == 'all' %}
+                        Showing global {{ metricLabel|lower }} counts.
+                    {% else %}
+                        Showing {{ selectedLanguage|upper }} {{ metricLabel|lower }} counts.
+                    {% endif %}
+                </p>
+
+                {% if points is empty %}
+                    <div class="alert alert-secondary border-secondary bg-black bg-opacity-25 mb-0" role="status">No {{ metricLabel|lower }} history is available for this scope yet.</div>
+                {% else %}
+                    {% set firstPoint = points|first %}
+                    {% set latestPoint = points|last %}
+                    <div class="graph-summary d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                        <div>
+                            <div class="small text-white-50">Latest {{ metricLabel|lower }}</div>
+                            <div class="h2 fw-bold text-info mb-0">{{ latestPoint[selectedMetric]|number_format(0, '.', ',') }}</div>
+                        </div>
+                        <div class="graph-legend"><span class="graph-legend-dot"></span> {{ metricLabel }} · {{ selectedLanguage == 'all' ? 'General' : selectedLanguage|upper }}</div>
+                    </div>
+                    <div class="graph-chart-wrap">
+                        <svg class="graph-chart" viewBox="0 0 640 220" role="img" aria-label="{{ metricLabel }} history chart for {{ game.name }}">
+                            {% for gridLine in gridLines %}
+                                <line x1="34" y1="{{ gridLine.y }}" x2="606" y2="{{ gridLine.y }}" class="graph-grid-line" />
+                                <text x="28" y="{{ gridLine.y - 4 }}" text-anchor="end" class="graph-axis-label">{{ gridLine.value|number_format(0, '.', ',') }}</text>
+                            {% endfor %}
+                            <path d="{{ chartPath }}" class="graph-line" />
+                            {% for point in points %}
+                                <circle cx="{{ point.x }}" cy="{{ point.y }}" r="{{ points|length == 1 ? 5 : 3 }}" class="graph-point">
+                                    <title>{{ point.createdAt ? point.createdAt|date('M j, Y H:i') : 'Unknown date' }} · {{ point[selectedMetric]|number_format(0, '.', ',') }} {{ metricLabel|lower }}</title>
+                                </circle>
+                            {% endfor %}
+                            <text x="34" y="207" class="graph-axis-label">{{ firstPoint.createdAt ? firstPoint.createdAt|date('M j, Y') : '' }}</text>
+                            <text x="606" y="207" text-anchor="end" class="graph-axis-label">{{ latestPoint.createdAt ? latestPoint.createdAt|date('M j, Y') : '' }}</text>
+                        </svg>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </template>
+</turbo-stream>
