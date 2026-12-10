@@ -61,7 +61,7 @@ services:
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
-    command:     npm run dev
+    command: ["sh", "-c", "npm ci && npm run watch"]
     networks:
       - whatshouldistream
 

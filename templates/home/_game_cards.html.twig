@@ -12,7 +12,7 @@
                 {% if game.boxArtUrl %}
                     <img
                         src="{{ game.boxArtUrl|replace({'{width}': '285', '{height}': '380'}) }}"
-                        alt="Jaquette de {{ game.name }}"
+                        alt="{{ game.name }} cover art"
                         loading="lazy"
                         class="w-100 h-100"
                         style="min-height: 260px; object-fit: cover"
@@ -23,29 +23,44 @@
                     </div>
                 {% endif %}
                 <div class="position-absolute top-0 start-0 m-3 badge rounded-pill text-bg-dark bg-opacity-75 px-3 py-2">#{{ rankOffset + loop.index }}</div>
+                {% if app.user %}
+                    {% set isFavorite = app.user.isFavoriteGame(game) %}
+                    <form method="post" action="{{ path('app_game_toggle_favorite', {id: game.id}) }}" class="favorite-toggle-form">
+                        <input type="hidden" name="_token" value="{{ csrf_token('favorite_game_' ~ game.id) }}">
+                        <input type="hidden" name="language" value="{{ selectedLanguage }}">
+                        <input type="hidden" name="favoritesOnly" value="{{ favoritesOnly ? '1' : '0' }}">
+                        <input type="hidden" name="q" value="{{ searchQuery|default('') }}">
+                        <button
+                            type="submit"
+                            class="favorite-star-button{{ isFavorite ? ' is-favorite' : '' }}"
+                            aria-label="{{ isFavorite ? 'Remove ' ~ game.name ~ ' from favorites' : 'Add ' ~ game.name ~ ' to favorites' }}"
+                            title="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}"
+                        >{{ isFavorite ? '★' : '☆' }}</button>
+                    </form>
+                {% endif %}
             </div>
 
             <div class="col-7 col-md-8 col-xl-9">
                 <div class="p-3 p-md-4 p-xl-5">
                     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
                         <div>
-                            <p class="small text-uppercase text-info fw-semibold mb-2">Jeu recommandé</p>
+                            <p class="small text-uppercase text-info fw-semibold mb-2">Recommended game</p>
                             <h2 class="h2 fw-bold mb-1" id="game-{{ game.id }}">{{ game.name }}</h2>
                             <p class="small text-white-50 mb-0">
-                                Dernier relevé {{ selectedLanguage == 'all' ? 'global' : 'en ' ~ selectedLanguage|upper }} · {{ latestStat.createdAt ? latestStat.createdAt|date('d/m/Y à H:i') : 'date inconnue' }}
+                                Latest {{ selectedLanguage == 'all' ? 'global' : selectedLanguage|upper }} stats · {{ latestStat.createdAt ? latestStat.createdAt|date('M j, Y · H:i') : 'date unknown' }}
                             </p>
                         </div>
                         <div class="rounded-4 border border-info border-opacity-50 bg-info bg-opacity-10 px-4 py-3 text-lg-end">
-                            <div class="small text-uppercase text-info fw-semibold">Score {{ selectedLanguage == 'all' ? 'global' : selectedLanguage|upper }}</div>
+                            <div class="small text-uppercase text-info fw-semibold">{{ selectedLanguage == 'all' ? 'Global score' : selectedLanguage|upper ~ ' score' }}</div>
                             <div class="display-6 fw-bold text-info lh-1 mt-1">
                                 {% if selectedLanguage == 'all' %}
-                                    {{ latestStat.calculateScore()|number_format(0, ',', ' ') }}
+                                    {{ latestStat.calculateScore()|number_format(0, '.', ',') }}
                                 {% else %}
-                                    {{ latestLanguageStat.calculateScore()|number_format(0, ',', ' ') }}
+                                    {{ latestLanguageStat.calculateScore()|number_format(0, '.', ',') }}
                                 {% endif %}
                             </div>
                             {% if selectedLanguage != 'all' %}
-                                <div class="small text-white-50 mt-2">audience globale · concurrence {{ selectedLanguage|upper }}</div>
+                                <div class="small text-white-50 mt-2">global audience · {{ selectedLanguage|upper }} competition</div>
                             {% endif %}
                         </div>
                     </div>
@@ -56,15 +71,15 @@
                                 <tr>
                                     <th scope="col">Date</th>
                                     {% if selectedLanguage == 'all' %}
-                                        <th scope="col">Spectateurs</th>
+                                        <th scope="col">Viewers</th>
                                         <th scope="col">Streamers</th>
                                         <th scope="col">Ratio</th>
-                                        <th scope="col">Par langue</th>
+                                        <th scope="col">By language</th>
                                     {% else %}
-                                        <th scope="col">Spectateurs {{ selectedLanguage|upper }}</th>
-                                        <th scope="col">Streamers {{ selectedLanguage|upper }}</th>
+                                        <th scope="col">{{ selectedLanguage|upper }} viewers</th>
+                                        <th scope="col">{{ selectedLanguage|upper }} streamers</th>
                                         <th scope="col">Ratio {{ selectedLanguage|upper }}</th>
-                                        <th scope="col">Audience globale</th>
+                                        <th scope="col">Global audience</th>
                                     {% endif %}
                                 </tr>
                             </thead>
@@ -73,11 +88,11 @@
                                     {% set languageStats = stat.languageStats|filter(languageStat => languageStat.language == selectedLanguage) %}
                                     {% set languageStat = languageStats|first %}
                                     <tr>
-                                        <td class="text-nowrap">{{ stat.createdAt ? stat.createdAt|date('d/m/Y H:i') : '—' }}</td>
+                                        <td class="text-nowrap">{{ stat.createdAt ? stat.createdAt|date('M j, Y H:i') : '—' }}</td>
                                         {% if selectedLanguage == 'all' %}
-                                            <td>{{ stat.viewers|number_format(0, ',', ' ') }}</td>
-                                            <td>{{ stat.streamers >= 100 ? '+100' : stat.streamers|number_format(0, ',', ' ') }}</td>
-                                            <td>{% if stat.streamers > 0 %}{{ stat.ratio|number_format(2, ',', ' ') }}{% else %}—{% endif %}</td>
+                                            <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
+                                            <td>{{ stat.streamers >= 100 ? '+100' : stat.streamers|number_format(0, '.', ',') }}</td>
+                                            <td>{% if stat.streamers > 0 %}{{ stat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
                                             <td>
                                                 {% if stat.languageStats is empty %}
                                                     <span class="text-white-50">—</span>
@@ -86,20 +101,20 @@
                                                         {% for languageStat in stat.languageStats %}
                                                             <div class="d-flex flex-wrap align-items-center gap-2">
                                                                 <span class="badge rounded-pill text-bg-info text-dark">{{ languageStat.language|upper }}</span>
-                                                                <span>{{ languageStat.viewers|number_format(0, ',', ' ') }} viewers</span>
+                                                                <span>{{ languageStat.viewers|number_format(0, '.', ',') }} viewers</span>
                                                                 <span class="text-white-50">/</span>
-                                                                <span>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, ',', ' ') }} streamers</span>
-                                                                <span class="small text-white-50">ratio {% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, ',', ' ') }}{% else %}—{% endif %}</span>
+                                                                <span>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, '.', ',') }} streamers</span>
+                                                                <span class="small text-white-50">ratio {% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</span>
                                                             </div>
                                                         {% endfor %}
                                                     </div>
                                                 {% endif %}
                                             </td>
                                         {% else %}
-                                            <td>{{ languageStat.viewers|number_format(0, ',', ' ') }}</td>
-                                            <td>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, ',', ' ') }}</td>
-                                            <td>{% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, ',', ' ') }}{% else %}—{% endif %}</td>
-                                            <td>{{ stat.viewers|number_format(0, ',', ' ') }}</td>
+                                            <td>{{ languageStat.viewers|number_format(0, '.', ',') }}</td>
+                                            <td>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, '.', ',') }}</td>
+                                            <td>{% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
+                                            <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
                                         {% endif %}
                                     </tr>
                                 {% endfor %}

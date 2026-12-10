@@ -30,7 +30,7 @@ export default class extends Controller {
         this.isLoading = true;
         this.observer.unobserve(this.element);
         this.retryButtonTarget.classList.add('d-none');
-        this.statusTarget.textContent = 'Chargement des jeux…';
+        this.statusTarget.textContent = 'Loading games…';
 
         try {
             const response = await fetch(this.urlValue, {
@@ -49,15 +49,15 @@ export default class extends Controller {
 
             this.urlValue = response.headers.get('X-Next-Url') ?? '';
             if (!this.urlValue) {
-                this.statusTarget.textContent = 'Tous les jeux sont affichés.';
+                this.statusTarget.textContent = 'You’ve reached the end.';
                 this.isLoading = false;
                 return;
             }
 
-            this.statusTarget.textContent = 'Défile vers le bas pour charger la suite…';
+            this.statusTarget.textContent = 'Scroll to load more games…';
             this.observer.observe(this.element);
         } catch (error) {
-            this.statusTarget.textContent = 'Le chargement a échoué.';
+            this.statusTarget.textContent = 'Could not load more games.';
             this.retryButtonTarget.classList.remove('d-none');
         } finally {
             this.isLoading = false;
@@ -66,7 +66,7 @@ export default class extends Controller {
 
     retry() {
         this.retryButtonTarget.classList.add('d-none');
-        this.statusTarget.textContent = 'Défile vers le bas pour réessayer…';
+        this.statusTarget.textContent = 'Scroll to try again…';
         this.observer.observe(this.element);
     }
 }

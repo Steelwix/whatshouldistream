@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create account · WhatShouldIStream{% endblock %}
+
+{% block body %}
+    <main class="min-vh-100 text-light py-5" data-bs-theme="dark" style="background: radial-gradient(ellipse at top left, rgba(13, 202, 240, .13), transparent 38%), linear-gradient(145deg, #090d16, #111827 55%, #090d16)">
+        <div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh">
+            <section class="card border-secondary rounded-4 shadow-lg bg-black bg-opacity-25 w-100" style="max-width: 480px">
+                <div class="card-body p-4 p-md-5">
+                    <p class="small fw-semibold text-info text-uppercase mb-2">Join the community</p>
+                    <h1 class="h2 fw-bold mb-4">Create an account</h1>
+
+                    {{ form_start(registrationForm, {attr: {class: 'd-grid gap-3'}}) }}
+                        {{ form_errors(registrationForm) }}
+                        {{ form_row(registrationForm.email) }}
+                        {{ form_row(registrationForm.username) }}
+                        {{ form_row(registrationForm.plainPassword.first) }}
+                        {{ form_row(registrationForm.plainPassword.second) }}
+                        <button class="btn btn-info text-dark fw-semibold" type="submit">Create my account</button>
+                    {{ form_end(registrationForm) }}
+
+                    <p class="text-white-50 mt-4 mb-0">Already have an account? <a href="{{ path('app_login') }}" class="link-info">Log in</a></p>
+                </div>
+            </section>
+        </div>
+    </main>
+{% endblock %}

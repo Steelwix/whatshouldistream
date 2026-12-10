@@ -29,7 +29,14 @@ class GameRepository extends ServiceEntityRepository
     /**
      * @return Game[]
      */
-    public function findPageOrderedByLatestScore(int $offset, int $limit, ?string $language = null): array
+    public function findPageOrderedByLatestScore(
+        int $offset,
+        int $limit,
+        ?string $language = null,
+        ?int $userId = null,
+        bool $favoritesOnly = false,
+        ?string $search = null,
+    ): array
     {
         if ($language === null) {
             $sql = <<<'SQL'
@@ -73,12 +80,36 @@ class GameRepository extends ServiceEntityRepository
             SQL;
         }
 
+        $filters = [];
+        if ($favoritesOnly && $userId !== null) {
+            $filters[] = 'EXISTS (SELECT 1 FROM user_favorite_game favorite WHERE favorite.game_id = g.id AND favorite.user_id = :userId)';
+        }
+        if ($search !== null && $search !== '') {
+            $filters[] = 'g.name LIKE :search';
+        }
+        if ($filters !== []) {
+            $sql = str_replace(
+                'ORDER BY current_stat',
+                'AND '.implode("\n            AND ", $filters)."\n            ORDER BY current_stat",
+                $sql,
+            );
+        }
+
         $params = ['limit' => $limit, 'offset' => $offset];
         $types = ['limit' => ParameterType::INTEGER, 'offset' => ParameterType::INTEGER];
 
         if ($language !== null) {
             $params['language'] = $language;
             $params['newerLanguage'] = $language;
+        }
+
+        if ($favoritesOnly && $userId !== null) {
+            $params['userId'] = $userId;
+            $types['userId'] = ParameterType::INTEGER;
+        }
+        if ($search !== null && $search !== '') {
+            $params['search'] = '%'.$search.'%';
+            $types['search'] = ParameterType::STRING;
         }
 
         $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(

@@ -1,10 +1,25 @@
+<header class="site-header">
+    <nav class="container site-nav" aria-label="Main navigation">
+        <a href="{{ path('app_home') }}" class="site-brand" aria-label="WhatShouldIStream home">
+            <span class="site-brand-mark" aria-hidden="true">W</span>
+            <span class="site-brand-copy">
+                <span class="site-brand-name">WhatShouldIStream</span>
+                <span class="site-brand-tagline">Find your next game</span>
+            </span>
+        </a>
 
-
-<header class="fixed-top d-flex justify-content-center mt-3">
-    <nav class="">
-{#        <a class="fw-bold" href="#home">HOME</a>#}
-
+        <div class="site-nav-actions">
+            <a href="{{ path('app_home') }}" class="site-nav-link{% if app.request.attributes.get('_route') == 'app_home' %} is-active{% endif %}">Discover</a>
+            {% if app.user %}
+                <a class="site-user" href="{{ path('app_user_edit') }}" aria-label="Edit profile for {{ app.user.username }}"><span class="site-user-dot" aria-hidden="true"></span>{{ app.user.username }} <span aria-hidden="true">↗</span></a>
+                <form action="{{ path('app_logout') }}" method="post" class="m-0">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button class="site-button site-button-subtle" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="site-button site-button-subtle">Log in</a>
+                <a href="{{ path('app_register') }}" class="site-button site-button-primary">Create account <span aria-hidden="true">↗</span></a>
+            {% endif %}
+        </div>
     </nav>
 </header>
-
-
