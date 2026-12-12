@@ -1,12 +1,10 @@
 {% for game in games %}
-    {% set statsNewestFirst = game.stats
-        |filter(stat => selectedLanguage == 'all' or stat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper)|length > 0)
-        |sort((a, b) => b.createdAt <=> a.createdAt) %}
+    {% set statsNewestFirst = game.stats|sort((a, b) => b.createdAt <=> a.createdAt) %}
     {% if statsNewestFirst is not empty %}
     {% set latestStat = statsNewestFirst|first %}
     {% set latestLanguageStats = latestStat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper) %}
     {% set latestLanguageStat = latestLanguageStats|first %}
-    {% set scoreValue = selectedLanguage == 'all' ? latestStat.calculateScore() : latestLanguageStat.calculateScore() %}
+    {% set scoreValue = selectedLanguage == 'all' ? latestStat.calculateScore() : latestStat.calculateScore(latestLanguageStat ? latestLanguageStat.streamers : 0) %}
 
     <section id="game-card-{{ game.id }}" class="card border-secondary rounded-4 overflow-hidden shadow-lg" aria-labelledby="game-{{ game.id }}" style="background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 48%), #111827">
         <div class="row g-0">
@@ -27,17 +25,12 @@
                 <div class="position-absolute top-0 start-0 m-3 badge rounded-pill text-bg-dark bg-opacity-75 px-3 py-2">#{{ rankOffset + loop.index }}</div>
                 {% if app.user %}
                     {% set isFavorite = app.user.isFavoriteGame(game) %}
-                    <form method="post" action="{{ path('app_game_toggle_favorite', {id: game.id}) }}" class="favorite-toggle-form">
+                    <form method="post" action="{{ path('app_game_toggle_favorite', {id: game.id}) }}" class="favorite-toggle-form" data-turbo-stream>
                         <input type="hidden" name="_token" value="{{ csrf_token('favorite_game_' ~ game.id) }}">
                         <input type="hidden" name="language" value="{{ selectedLanguage }}">
                         <input type="hidden" name="favoritesOnly" value="{{ favoritesOnly ? '1' : '0' }}">
                         <input type="hidden" name="q" value="{{ searchQuery|default('') }}">
-                        <button
-                            type="submit"
-                            class="favorite-star-button{{ isFavorite ? ' is-favorite' : '' }}"
-                            aria-label="{{ isFavorite ? 'Remove ' ~ game.name ~ ' from favorites' : 'Add ' ~ game.name ~ ' to favorites' }}"
-                            title="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}"
-                        >{{ isFavorite ? '★' : '☆' }}</button>
+                        {% include 'home/_favorite_button.html.twig' with {game: game, isFavorite: isFavorite} only %}
                     </form>
                 {% endif %}
             </div>
@@ -46,7 +39,11 @@
                 <div class="p-3 p-md-4 p-xl-5">
                     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
                         <div>
-                            <p class="small text-uppercase text-info fw-semibold mb-2">Recommended game</p>
+                            {% if scoreValue > 10000 %}
+                                <p class="small text-uppercase text-info fw-semibold mb-2">Great opportunity</p>
+                            {% elseif scoreValue > 5000 %}
+                                <p class="small text-uppercase text-info fw-semibold mb-2">Recommended</p>
+                            {% endif %}
                             <h2 class="h2 fw-bold mb-1" id="game-{{ game.id }}">{{ game.name }}</h2>
                             <a
                                 href="{{ path('app_graph_game', {id: game.id, language: selectedLanguage, rank: rankOffset + loop.index, favoritesOnly: favoritesOnly ? 1 : 0, q: searchQuery|default('')}) }}"
@@ -100,9 +97,11 @@
                                             <td>{{ stat.streamers >= 100 ? '+100' : stat.streamers|number_format(0, '.', ',') }}</td>
                                             <td>{% if stat.streamers > 0 %}{{ stat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
                                         {% else %}
-                                            <td>{{ languageStat.viewers|number_format(0, '.', ',') }}</td>
-                                            <td>{{ languageStat.streamers >= 100 ? '+100' : languageStat.streamers|number_format(0, '.', ',') }}</td>
-                                            <td>{% if languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
+                                            {% set languageViewers = languageStat ? languageStat.viewers : 0 %}
+                                            {% set languageStreamers = languageStat ? languageStat.streamers : 0 %}
+                                            <td>{{ languageViewers|number_format(0, '.', ',') }}</td>
+                                            <td>{{ languageStreamers >= 100 ? '+100' : languageStreamers|number_format(0, '.', ',') }}</td>
+                                            <td>{% if languageStat and languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
                                             <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
                                         {% endif %}
                                     </tr>

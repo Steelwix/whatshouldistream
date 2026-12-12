@@ -1,0 +1,7 @@
+<button
+    id="favorite-button-{{ game.id }}"
+    type="submit"
+    class="favorite-star-button{{ isFavorite ? ' is-favorite' : '' }}"
+    aria-label="{{ isFavorite ? 'Remove ' ~ game.name ~ ' from favorites' : 'Add ' ~ game.name ~ ' to favorites' }}"
+    title="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}"
+>{{ isFavorite ? '★' : '☆' }}</button>

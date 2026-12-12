@@ -13,7 +13,7 @@ class LanguageStat
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 2)]
+    #[ORM\Column(length: 10)]
     private ?string $language = null;
 
     #[ORM\ManyToOne(inversedBy: 'languageStats')]

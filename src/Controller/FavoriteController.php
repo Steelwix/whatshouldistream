@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\UX\Turbo\TurboStreamResponse;
 
 final class FavoriteController extends AbstractController
 {
@@ -32,13 +33,30 @@ final class FavoriteController extends AbstractController
 
         /** @var Users $user */
         $user = $this->getUser();
-        if ($user->isFavoriteGame($game)) {
+        $wasFavorite = $user->isFavoriteGame($game);
+        if ($wasFavorite) {
             $user->removeFavoriteGame($game);
         } else {
             $user->addFavoriteGame($game);
         }
 
         $entityManager->flush();
+
+        if (str_contains($request->headers->get('Accept', ''), 'text/vnd.turbo-stream.html')) {
+            $response = new TurboStreamResponse();
+
+            if ($wasFavorite && $request->request->getBoolean('favoritesOnly')) {
+                return $response->remove('#game-card-'.$game->getId());
+            }
+
+            return $response->replace(
+                '#favorite-button-'.$game->getId(),
+                $this->renderView('home/_favorite_button.html.twig', [
+                    'game' => $game,
+                    'isFavorite' => !$wasFavorite,
+                ]),
+            );
+        }
 
         $language = $request->request->get('language', 'all');
         if (!is_string($language) || $language === '') {
@@ -53,6 +71,7 @@ final class FavoriteController extends AbstractController
         if (is_string($searchQuery) && trim($searchQuery) !== '') {
             $routeParameters['q'] = trim($searchQuery);
         }
+        $routeParameters['_fragment'] = 'game-card-'.$game->getId();
 
         return $this->redirectToRoute('app_explore_games', $routeParameters);
     }

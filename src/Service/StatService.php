@@ -12,7 +12,7 @@
         public function __construct(private EntityManagerInterface $em){
         }
 
-        public function saveStat(Game $game, array $data){
+        public function saveStat(Game $game, array $data): Stat{
             $stat = new Stat();
             $stat->setGame($game);
             $stat->setCreatedAt(new \DateTimeImmutable());
@@ -20,6 +20,9 @@
             $stat->setViewers($data['viewers_count']);
 
             $this->em->persist($stat);
+            if(!isset($data['languages'])){
+                return $stat;
+            }
             foreach ($data['languages'] as $language => $languageData){
 
                 if(strlen($language) > 2){
@@ -35,5 +38,6 @@
                 $this->em->persist($languageStat);
             }
 
+            return $stat;
         }
     }
