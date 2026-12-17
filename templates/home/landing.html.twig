@@ -19,14 +19,43 @@
             </div>
 
             <section class="row mt-5 landing-inline-about" id="about">
+
                 <div class="col-12 col-lg-6">
                     <h2>About WhatShouldIStream</h2>
-                    <p>WhatShouldIStream scans the activity and audiences of every category on Twitch several times a day, and compiles this data to help smaller streamers choose a category that will give them more visibility.</p>
-                    <p>Indeed, when you don't even have 100 followers, there is little point in streaming League of Legends or Valorant, given how many other streamers you are competing with.</p>
-                    <p>As a small content creator, I have managed to have very successful streams from time to time by following an approach that I automated with this website.</p>
-                    <p>Obviously, the best strategy today is still to post short-form replays on social media, but streaming in a category with little competition in your language can also be an opportunity to find an audience that is already engaged on Twitch.</p>
-                    <p>Categories are ranked according to a potential audience score (SAP), which helps estimate whether a category has many viewers while having little competition in your language.</p>
+
+                    <p>
+                        <strong>WhatShouldIStream analyzes Twitch activity and audience data</strong>
+                        across categories several times a day, helping smaller streamers find
+                        categories where they have a better chance of gaining visibility.
+                    </p>
+
+                    <p>
+                        When you have fewer than <strong>100 followers</strong>, streaming
+                        <strong>League of Legends or Valorant</strong> may not be the best
+                        strategy, given the number of competing streamers.
+                    </p>
+
+                    <p>
+                        As a small content creator myself, I've occasionally had
+                        <strong>very successful streams</strong> by following an approach
+                        that I've now automated with this website.
+                    </p>
+
+                    <p>
+                        Of course, <strong>posting short-form clips on social media</strong>
+                        is still one of the best ways to grow today. However, streaming in a
+                        category with <strong>less competition in your language</strong> can
+                        also help you reach an audience that's already engaged on Twitch.
+                    </p>
+
+                    <p>
+                        Categories are ranked using a <strong>Potential Audience Score (SAP)</strong>,
+                        designed to estimate which categories combine
+                        <strong>high viewer numbers with low competition</strong>
+                        in your language.
+                    </p>
                 </div>
+
                 <div class="col-12 col-lg-6 landing-featured-game">
                     {% if featuredGame %}
                         {% include 'home/_landing_game_graph.html.twig' with {game: featuredGame, graph: featuredGraph} only %}

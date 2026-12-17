@@ -22,7 +22,7 @@
                     <div>
                         <label for="graph-metric-{{ game.id }}" class="form-label small text-white-50 mb-1">Metric</label>
                         <select id="graph-metric-{{ game.id }}" name="metric" class="form-select">
-                            <option value="score" title="Stream Atractivity Points" {{ selectedMetric == 'score' ? 'selected' : '' }}>SAP</option>
+                            <option value="score" title="Potential Audience Score" {{ selectedMetric == 'score' ? 'selected' : '' }}>SAP</option>
                             <option value="viewers" {{ selectedMetric == 'viewers' ? 'selected' : '' }}>Viewers</option>
                             <option value="streamers" {{ selectedMetric == 'streamers' ? 'selected' : '' }}>Streamers</option>
                         </select>
@@ -41,9 +41,9 @@
 
                 <p class="mb-4">
                     {% if selectedMetric == 'score' and selectedLanguage == 'all' %}
-                        General SAP (Stream Atractivity Points) uses global viewers and global streamer competition.
+                        General SAP (Potential Audience Score) uses global viewers and global streamer competition.
                     {% elseif selectedMetric == 'score' %}
-                        {{ selectedLanguage|upper }} SAP uses global viewers and {{ selectedLanguage|upper }} streamer competition.
+                        {{ selectedLanguage|upper }} SAP (Potential Audience Score) uses global viewers and {{ selectedLanguage|upper }} streamer competition.
                     {% elseif selectedLanguage == 'all' %}
                         Showing global {{ metricLabel|lower }} counts.
                     {% else %}

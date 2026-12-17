@@ -6,7 +6,6 @@ h1 {
     line-height: 1.15;
     letter-spacing: -.03em;
 }
-
 h1 strong { color: #9146FFFF; }
 
 h2 {
@@ -31,6 +30,14 @@ p {
     color: #cbd5e1;
     font-size: 1rem;
     line-height: 1.65;
+}
+
+body {
+    background-color: #1b1c1f;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 56px 56px;
 }
 
 .site-header {
@@ -237,7 +244,6 @@ p {
 .landing-page {
     min-height: calc(100vh - 76px);
     overflow: hidden;
-    background: #1b1c1f;
 }
 
 .landing-featured-game { min-width: 0; }
@@ -304,4 +310,3 @@ p {
     --bs-btn-active-border-color: #7d2ef0;
     --bs-btn-focus-shadow-rgb: var(--brand-purple-rgb);
 }
-.{}
