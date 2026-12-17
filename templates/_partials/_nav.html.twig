@@ -1,4 +1,4 @@
-<header class="site-header">
+<header class="site-hehader">
     <nav class="container site-nav" aria-label="Main navigation">
         <a href="{{ path('app_home') }}" class="site-brand" aria-label="WhatShouldIStream home">
             <img src="{{ asset('images/wsislogo.png') }}" alt="" class="site-brand-logo" aria-hidden="true">
@@ -11,14 +11,24 @@
 
         <div class="site-nav-actions">
             {% if app.user %}
-                <a class="site-user" href="{{ path('app_user_edit') }}" aria-label="Edit profile for {{ app.user.username }}"><span class="site-user-dot" aria-hidden="true"></span>{{ app.user.username }} <span aria-hidden="true">↗</span></a>
+                <a class="site-user" href="{{ path('app_user_edit') }}" aria-label="Edit profile for {{ app.user.displayName }}">
+                    {% if app.user.avatarUrl %}
+                        <img src="{{ app.user.avatarUrl }}" alt="" width="24" height="24" class="rounded-circle object-fit-cover" aria-hidden="true">
+                    {% else %}
+                        <span class="site-user-dot" aria-hidden="true"></span>
+                    {% endif %}
+                    {{ app.user.displayName }} <span aria-hidden="true">↗</span>
+                </a>
                 <form action="{{ path('app_logout') }}" method="post" class="m-0">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
                     <button class="site-button site-button-subtle" type="submit">Log out</button>
                 </form>
             {% else %}
-                <a href="{{ path('app_login') }}" class="site-button site-button-subtle">Log in</a>
-                <a href="{{ path('app_register') }}" class="site-button site-button-primary">Create account <span aria-hidden="true">↗</span></a>
+{#                <a href="{{ path('app_login') }}" class="site-button site-button-subtle">Log in</a>#}
+                <a href="{{ path('app_twitch_login') }}" class="site-button site-button-primary">Log in With Twitch<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitch" viewBox="0 0 16 16">
+                        <path d="M3.857 0 1 2.857v10.286h3.429V16l2.857-2.857H9.57L14.714 8V0zm9.714 7.429-2.285 2.285H9l-2 2v-2H4.429V1.143h9.142z"/>
+                        <path d="M11.857 3.143h-1.143V6.57h1.143zm-3.143 0H7.571V6.57h1.143z"/>
+                    </svg></a>
             {% endif %}
         </div>
     </nav>

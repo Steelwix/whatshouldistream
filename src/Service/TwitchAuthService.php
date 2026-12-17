@@ -4,14 +4,12 @@
 
     use Psr\Cache\InvalidArgumentException;
     use Symfony\Component\Cache\Adapter\FilesystemAdapter;
-    use Symfony\Component\Cache\CacheItem;
     use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
     use Symfony\Contracts\HttpClient\HttpClientInterface;
-    use Symfony\Contracts\Cache\CacheInterface;
 
 
     readonly class TwitchAuthService
@@ -26,6 +24,11 @@
         public function getClientId(): string
         {
             return $this->clientId;
+        }
+
+        public function getClientSecret(): string
+        {
+            return $this->clientSecret;
         }
 
         /**

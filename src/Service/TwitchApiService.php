@@ -4,6 +4,7 @@
 
     use App\Entity\Game;
     use Psr\Cache\InvalidArgumentException;
+    use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
     use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
@@ -19,7 +20,10 @@
 
         public function __construct(
             private HttpClientInterface $client,
-            private readonly TwitchAuthService $twitchAuthService
+            private readonly TwitchAuthService $twitchAuthService,
+            private readonly UrlGeneratorInterface $urlGenerator,
+            private string $clientId,
+            private string $clientSecret,
 
         ) {
         }
@@ -40,7 +44,7 @@
             $options = [
                 'headers' => [
                     'Authorization' => 'Bearer ' . $this->twitchAuthService->getOauthToken(),
-                    'Client-Id'     => $this->twitchAuthService->getClientId(),
+                    'Client-Id'     => $this->clientId,
                 ],
             ];
 
@@ -75,7 +79,7 @@
             $options = [
                 'headers' => [
                     'Authorization' => 'Bearer ' . $this->twitchAuthService->getOauthToken(),
-                    'Client-Id' => $this->twitchAuthService->getClientId(),
+                    'Client-Id' => $this->clientId,
                 ],
                 'query' => [
                     'first' => 100,
@@ -105,5 +109,35 @@
             } while ($cursor !== null);
 
             return $streamers;
+        }
+
+        public function getTwitchUserToken(string $code): array{
+            $response = $this->client->request('POST', 'https://id.twitch.tv/oauth2/token', [
+                'body' => [
+                    'client_id' => $this->clientId,
+                    'client_secret' => $this->clientSecret,
+                    'code' => $code,
+                    'grant_type' => 'authorization_code',
+                    'redirect_uri' => $this->urlGenerator->generate(
+                        'app_twitch_callback',
+                        [],
+                        UrlGeneratorInterface::ABSOLUTE_URL
+                    ),
+                ],
+            ]);
+
+            return $response->toArray();
+        }
+
+        public function getTwitchUserData(array $token): array
+        {
+            $userResponse = $this->client->request('GET', 'https://api.twitch.tv/helix/users', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $token['access_token'],
+                    'Client-Id' => $this->clientId,
+                ],
+            ]);
+
+            return $userResponse->toArray()['data'][0];
         }
     }

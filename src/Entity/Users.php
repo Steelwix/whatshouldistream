@@ -55,6 +55,15 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     )]
     private Collection $favoriteGames;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $twitchId = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $displayName = null;
+
+    #[ORM\Column(length: 1000, nullable: true)]
+    private ?string $avatarUrl = null;
+
     public function __construct()
     {
         $this->favoriteGames = new ArrayCollection();
@@ -190,5 +199,41 @@ class Users implements UserInterface, PasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
         // @deprecated, to be removed when upgrading to Symfony 8
+    }
+
+    public function getTwitchId(): ?int
+    {
+        return $this->twitchId;
+    }
+
+    public function setTwitchId(?int $twitchId): static
+    {
+        $this->twitchId = $twitchId;
+
+        return $this;
+    }
+
+    public function getDisplayName(): ?string
+    {
+        return $this->displayName;
+    }
+
+    public function setDisplayName(?string $displayName): static
+    {
+        $this->displayName = $displayName;
+
+        return $this;
+    }
+
+    public function getAvatarUrl(): ?string
+    {
+        return $this->avatarUrl;
+    }
+
+    public function setAvatarUrl(?string $avatarUrl): static
+    {
+        $this->avatarUrl = $avatarUrl;
+
+        return $this;
     }
 }
