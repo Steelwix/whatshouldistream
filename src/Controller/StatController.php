@@ -113,6 +113,18 @@ final class StatController extends AbstractController
         ]));
     }
 
+    #[Route('/graph/analytics', name: 'app_analytics', methods: ['GET'])]
+    public function analytics(Request $request): Response{
+
+        return $this->render('stat/analytics.html.twig', []);
+    }
+
+
+    #[Route('/graph/analytics/summary', name: 'app_analytics_summary', methods: ['GET'])]
+    public function analyticsSummary(): Response
+    {
+        return $this->render('stat/analytics/summary.html.twig');
+    }
     private function resolveLanguage(Request $request, Game $game): string
     {
         $language = $request->query->get('language', 'all');

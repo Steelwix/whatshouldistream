@@ -50,7 +50,6 @@ body {
 }
 
 .site-nav {
-    position: relative;
     min-height: 76px;
     display: flex;
     align-items: center;
@@ -78,20 +77,6 @@ body {
     justify-content: flex-end;
     gap: .6rem;
 }
-
-.site-nav-link {
-    padding: .55rem .8rem;
-    border-radius: 10px;
-    color: #aab6c8;
-    text-decoration: none;
-    font-size: .9rem;
-    font-weight: 600;
-    transition: color .18s ease, background .18s ease;
-}
-
-.site-nav-categories { position: absolute; left: 50%; transform: translateX(-50%); }
-
-.site-nav-link:hover, .site-nav-link.is-active { color: #f0e6ff; background: rgba(169, 112, 255, .12); }
 
 .site-button {
     min-height: 40px;

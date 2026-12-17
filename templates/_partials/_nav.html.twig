@@ -4,7 +4,10 @@
             <img src="{{ asset('images/wsislogo.png') }}" alt="" class="site-brand-logo" aria-hidden="true">
         </a>
 
-{#        <a href="{{ path('app_explore_games') }}" class="site-nav-link site-nav-categories{% if app.request.attributes.get('_route') in ['app_explore_games', 'app_games_page'] %} is-active{% endif %}">Categories</a>#}
+        <div class="d-flex align-items-center gap-2 me-auto ms-3">
+            <a href="{{ path('app_explore_games') }}" class="nav-link site-nav-link px-3 {{ app.request.attributes.get('_route') in ['app_explore_games', 'app_games_page'] ? 'text-info' : 'text-white-50' }}">Categories</a>
+            <a href="{{ path('app_analytics') }}" class="nav-link site-nav-link px-3 {{ app.request.attributes.get('_route') == 'app_analytics' ? 'text-info' : 'text-white-50' }}">Analytics</a>
+        </div>
 
         <div class="site-nav-actions">
             {% if app.user %}
