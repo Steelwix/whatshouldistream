@@ -5,8 +5,6 @@ namespace App\Form;
 use App\Entity\Users;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -20,14 +18,6 @@ final class UserProfileFormType extends AbstractType
         }
 
         $builder
-            ->add('email', EmailType::class, [
-                'label' => 'Email address',
-                'attr' => ['autocomplete' => 'email', 'class' => 'form-control', 'maxlength' => 180],
-            ])
-            ->add('username', TextType::class, [
-                'label' => 'Username',
-                'attr' => ['autocomplete' => 'username', 'class' => 'form-control', 'maxlength' => 180],
-            ])
             ->add('primaryLanguage', ChoiceType::class, [
                 'label' => 'Primary language',
                 'choices' => $languageChoices,

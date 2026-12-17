@@ -13,8 +13,6 @@
 
                     {{ form_start(profileForm, {attr: {class: 'd-grid gap-3'}}) }}
                         {{ form_errors(profileForm) }}
-                        {{ form_row(profileForm.email) }}
-                        {{ form_row(profileForm.username) }}
                         {{ form_row(profileForm.primaryLanguage) }}
                         <button class="btn btn-info text-white fw-semibold" type="submit">Save changes</button>
                     {{ form_end(profileForm) }}
