@@ -5,6 +5,10 @@
     {% set latestLanguageStats = latestStat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper) %}
     {% set latestLanguageStat = latestLanguageStats|first %}
     {% set scoreValue = selectedLanguage == 'all' ? latestStat.calculateScore() : latestStat.calculateScore(latestLanguageStat ? latestLanguageStat.streamers : 0) %}
+    {% set latestViewers = selectedLanguage == 'all' ? latestStat.viewers : (latestLanguageStat ? latestLanguageStat.viewers : 0) %}
+    {% set latestStreamers = selectedLanguage == 'all' ? latestStat.streamers : (latestLanguageStat ? latestLanguageStat.streamers : 0) %}
+    {% set latestRatio = latestStreamers > 0 ? latestViewers / latestStreamers : null %}
+    {% set statColumnClass = selectedLanguage == 'all' ? 'col-12 col-md-4' : 'col-12 col-md-6' %}
 
     <section id="game-card-{{ game.id }}" class="card border-secondary rounded-4 overflow-hidden shadow-lg" aria-labelledby="game-{{ game.id }}" style="background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 48%), #111827">
         <div class="row g-0">
@@ -40,20 +44,20 @@
                     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
                         <div>
                             {% if scoreValue > 10000 %}
-                                <p class="small text-uppercase text-info fw-semibold mb-2">Great opportunity</p>
+                                <div class="small text-uppercase text-info fw-semibold mb-2">Great opportunity</div>
                             {% elseif scoreValue > 5000 %}
-                                <p class="small text-uppercase text-info fw-semibold mb-2">Recommended</p>
+                                <div class="small text-uppercase text-info fw-semibold mb-2">Recommended</div>
                             {% endif %}
-                            <h2 class="h2 fw-bold mb-1" id="game-{{ game.id }}">{{ game.name }}</h2>
+                            <h2 class="mb-1" id="game-{{ game.id }}">{{ game.name }}</h2>
                             <a
                                 href="{{ path('app_graph_game', {id: game.id, language: selectedLanguage, rank: rankOffset + loop.index, favoritesOnly: favoritesOnly ? 1 : 0, q: searchQuery|default('')}) }}"
                                 class="btn btn-outline-info btn-sm mt-2"
                                 data-turbo-stream
                                 aria-label="View graph for {{ game.name }}"
                             >View graph</a>
-                            <p class="small text-white-50 mb-0">
+                            <div class="small text-white-50 mb-0">
                                 Latest {{ selectedLanguage == 'all' ? 'global' : selectedLanguage|upper }} stats · {{ latestStat.createdAt ? latestStat.createdAt|date('M j, Y · H:i') : 'date unknown' }}
-                            </p>
+                            </div>
                         </div>
                         <div class="score-card rounded-4 border border-info border-opacity-50 px-4 py-3 text-lg-end{{ scoreValue > 10000 ? ' score-card--hot' : '' }}">
                             {% if scoreValue > 10000 %}
@@ -69,45 +73,41 @@
                         </div>
                     </div>
 
-                    <div class="table-responsive rounded-3 border border-secondary border-opacity-50">
-                        <table class="table table-dark table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Date</th>
-                                    {% if selectedLanguage == 'all' %}
-                                        <th scope="col">Viewers</th>
-                                        <th scope="col">Streamers</th>
-                                        <th scope="col">Ratio</th>
-                                    {% else %}
-                                        <th scope="col">{{ selectedLanguage|upper }} viewers</th>
-                                        <th scope="col">{{ selectedLanguage|upper }} streamers</th>
-                                        <th scope="col">Ratio {{ selectedLanguage|upper }}</th>
-                                        <th scope="col">Global audience</th>
-                                    {% endif %}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for stat in statsNewestFirst %}
-                                    {% set languageStats = stat.languageStats|filter(languageStat => languageStat.language|upper == selectedLanguage|upper) %}
-                                    {% set languageStat = languageStats|first %}
-                                    <tr>
-                                        <td class="text-nowrap">{{ stat.createdAt ? stat.createdAt|date('M j, Y H:i') : '—' }}</td>
-                                        {% if selectedLanguage == 'all' %}
-                                            <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
-                                            <td>{{ stat.streamers >= 100 ? '+100' : stat.streamers|number_format(0, '.', ',') }}</td>
-                                            <td>{% if stat.streamers > 0 %}{{ stat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
-                                        {% else %}
-                                            {% set languageViewers = languageStat ? languageStat.viewers : 0 %}
-                                            {% set languageStreamers = languageStat ? languageStat.streamers : 0 %}
-                                            <td>{{ languageViewers|number_format(0, '.', ',') }}</td>
-                                            <td>{{ languageStreamers >= 100 ? '+100' : languageStreamers|number_format(0, '.', ',') }}</td>
-                                            <td>{% if languageStat and languageStat.streamers > 0 %}{{ languageStat.ratio|number_format(2, '.', ',') }}{% else %}—{% endif %}</td>
-                                            <td>{{ stat.viewers|number_format(0, '.', ',') }}</td>
-                                        {% endif %}
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                    <div class="row g-3 latest-stats">
+                        <div class="{{ statColumnClass }}">
+                            <div class="card h-100 rounded-4 border border-info border-opacity-25 bg-dark bg-opacity-50 latest-stat-tile">
+                                <div class="card-body d-flex flex-column justify-content-center gap-2">
+                                    <span class="small fw-semibold text-uppercase text-white-50">{{ selectedLanguage == 'all' ? 'Viewers' : selectedLanguage|upper ~ ' viewers' }}</span>
+                                    <strong class="display-6 fw-bold text-info lh-1 text-nowrap">{{ latestViewers|number_format(0, '.', ',') }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="{{ statColumnClass }}">
+                            <div class="card h-100 rounded-4 border border-info border-opacity-25 bg-dark bg-opacity-50 latest-stat-tile">
+                                <div class="card-body d-flex flex-column justify-content-center gap-2">
+                                    <span class="small fw-semibold text-uppercase text-white-50">{{ selectedLanguage == 'all' ? 'Streamers' : selectedLanguage|upper ~ ' streamers' }}</span>
+                                    <strong class="display-6 fw-bold text-info lh-1 text-nowrap">{{ latestStreamers >= 100 ? '+100' : latestStreamers|number_format(0, '.', ',') }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="{{ statColumnClass }}">
+                            <div class="card h-100 rounded-4 border border-info border-opacity-25 bg-dark bg-opacity-50 latest-stat-tile">
+                                <div class="card-body d-flex flex-column justify-content-center gap-2">
+                                    <span class="small fw-semibold text-uppercase text-white-50">{{ selectedLanguage == 'all' ? 'Viewer / streamer ratio' : selectedLanguage|upper ~ ' ratio' }}</span>
+                                    <strong class="display-6 fw-bold text-info lh-1 text-nowrap">{{ latestRatio is null ? '—' : latestRatio|number_format(2, '.', ',') }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        {% if selectedLanguage != 'all' %}
+                            <div class="{{ statColumnClass }}">
+                                <div class="card h-100 rounded-4 border border-info border-opacity-25 bg-dark bg-opacity-50 latest-stat-tile">
+                                    <div class="card-body d-flex flex-column justify-content-center gap-2">
+                                        <span class="small fw-semibold text-uppercase text-white-50">Global audience</span>
+                                        <strong class="display-6 fw-bold text-info lh-1 text-nowrap">{{ latestStat.viewers|number_format(0, '.', ',') }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>

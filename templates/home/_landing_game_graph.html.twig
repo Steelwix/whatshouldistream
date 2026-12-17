@@ -10,9 +10,9 @@
                 >
             {% endif %}
             <div class="min-w-0 flex-grow-1">
-                <p class="small text-uppercase text-info fw-semibold mb-1">Most watched in the latest scan</p>
-                <h2 class="h4 fw-bold mb-1 text-break" id="landing-game-title-{{ game.id }}">{{ game.name }}</h2>
-                <p class="small text-white-50 mb-0">Viewer history · General</p>
+                <div class="small text-uppercase text-info fw-semibold mb-1">Most watched globally in the latest scan</div>
+                <h2 class="mb-1 text-break" id="landing-game-title-{{ game.id }}">{{ game.name }}</h2>
+                <div class="small text-white-50 mb-0">Viewer history · {{ graph.language == 'all' ? 'General' : graph.language|upper }}</div>
             </div>
         </div>
 
@@ -21,14 +21,14 @@
             {% set latestPoint = graph.points|last %}
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
                 <div>
-                    <div class="small text-white-50">Latest viewers</div>
+                    <div class="small text-white-50">Latest {{ graph.language == 'all' ? '' : graph.language|upper ~ ' ' }}viewers</div>
                     <div class="h3 fw-bold text-info mb-0">{{ latestPoint.viewers|number_format(0, '.', ',') }}</div>
                 </div>
                 <span class="small text-white-50">{{ graph.points|length }} data points</span>
             </div>
 
             <div class="graph-chart-wrap landing-game-chart-wrap">
-                <svg class="graph-chart landing-game-chart" viewBox="0 0 640 220" role="img" aria-label="Viewer history chart for {{ game.name }}">
+                <svg class="graph-chart landing-game-chart" viewBox="0 0 640 220" role="img" aria-label="{{ graph.language == 'all' ? 'General' : graph.language|upper }} viewer history chart for {{ game.name }}">
                     {% for gridLine in graph.gridLines %}
                         <line x1="34" y1="{{ gridLine.y }}" x2="606" y2="{{ gridLine.y }}" class="graph-grid-line" />
                         <text x="28" y="{{ gridLine.y - 4 }}" text-anchor="end" class="graph-axis-label">{{ gridLine.value|number_format(0, '.', ',') }}</text>
@@ -44,9 +44,9 @@
                 </svg>
             </div>
 
-            <a href="{{ path('app_graph_game', {id: game.id, metric: 'viewers', language: 'all', rank: 1}) }}" class="btn btn-outline-info btn-sm mt-3" data-turbo-stream>Explore this game graph</a>
+            <a href="{{ path('app_graph_game', {id: game.id, metric: 'viewers', language: graph.language, rank: 1}) }}" class="btn btn-outline-info btn-sm mt-3" data-turbo-stream>Explore this game graph</a>
         {% else %}
-            <p class="text-white-50 mb-0">No viewer history is available yet.</p>
+            <p class="mb-0">No viewer history is available yet.</p>
         {% endif %}
     </div>
 </section>

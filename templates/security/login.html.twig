@@ -7,8 +7,8 @@
         <div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh">
             <section class="card border-secondary rounded-4 shadow-lg bg-black bg-opacity-25 w-100" style="max-width: 480px">
                 <div class="card-body p-4 p-md-5">
-                    <p class="small fw-semibold text-info text-uppercase mb-2">Welcome back</p>
-                    <h1 class="h2 fw-bold mb-4">Log in</h1>
+                    <div class="small fw-semibold text-info text-uppercase mb-2">Welcome back</div>
+                    <h1 class="mb-4">Log in</h1>
 
                     {% if error %}
                         <div class="alert alert-danger" role="alert">
@@ -29,7 +29,7 @@
                         <button class="btn btn-info text-white fw-semibold" type="submit">Log in</button>
                     </form>
 
-                    <p class="text-white-50 mt-4 mb-0">Don't have an account yet? <a href="{{ path('app_register') }}" class="link-info">Create an account</a></p>
+                    <p class="mt-4 mb-0">Don't have an account yet? <a href="{{ path('app_register') }}" class="link-info">Create an account</a></p>
                 </div>
             </section>
         </div>

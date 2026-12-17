@@ -72,12 +72,24 @@ class HomeController extends AbstractController
     }
 
     #[Route('/', name: 'app_home', methods: ['GET'])]
-    public function home(GameRepository $gameRepository, StatRepository $statRepository): Response
+    public function home(
+        Request $request,
+        GameRepository $gameRepository,
+        LanguageStatRepository $languageStatRepository,
+        StatRepository $statRepository,
+    ): Response
     {
+        $languages = $languageStatRepository->findDistinctLanguages();
+        $user = $this->getUser();
+        $defaultLanguage = $user instanceof Users ? $user->getPrimaryLanguage() : null;
+        $language = $this->resolveLanguage($request, $languages, $defaultLanguage);
         $featuredGame = $gameRepository->findLatestGameByViewerCount();
         $featuredGraph = $featuredGame === null
             ? null
-            : $this->buildLatestViewerGraph($statRepository->findBy(['game' => $featuredGame], ['createdAt' => 'ASC', 'id' => 'ASC']));
+            : $this->buildLatestViewerGraph(
+                $statRepository->findBy(['game' => $featuredGame], ['createdAt' => 'ASC', 'id' => 'ASC']),
+                $language,
+            );
 
         return $this->render('home/landing.html.twig', [
             'featuredGame' => $featuredGame,
@@ -86,21 +98,41 @@ class HomeController extends AbstractController
     }
 
     /** @param list<\App\Entity\Stat> $stats
-     *  @return array{points: list<array{createdAt: mixed, viewers: int, x: float, y: float}>, chartPath: string, gridLines: list<array{y: float, value: float}>}
+     *  @return array{points: list<array{createdAt: mixed, viewers: int, x: float, y: float}>, chartPath: string, gridLines: list<array{y: float, value: float}>, language: string}
      */
-    private function buildLatestViewerGraph(array $stats): array
+    private function buildLatestViewerGraph(array $stats, ?string $language): array
     {
-        $maxViewers = max(1, ...array_map(static fn ($stat): int => (int) ($stat->getViewers() ?? 0), $stats));
+        $languageViewers = [];
+        if ($language !== null) {
+            foreach ($stats as $stat) {
+                foreach ($stat->getLanguageStats() as $languageStat) {
+                    if (strtoupper($languageStat->getLanguage() ?? '') === $language) {
+                        $languageViewers[$stat->getId()] = (int) ($languageStat->getViewers() ?? 0);
+                        break;
+                    }
+                }
+            }
+        }
+
+        $useLanguageData = $language !== null && $languageViewers !== [];
+        $viewerCounts = array_map(
+            fn ($stat): int => $useLanguageData
+                ? ($languageViewers[$stat->getId()] ?? 0)
+                : (int) ($stat->getViewers() ?? 0),
+            $stats,
+        );
+        $maxViewers = max(1, ...$viewerCounts);
         $lastIndex = count($stats) - 1;
         $points = [];
         $pathParts = [];
 
         foreach ($stats as $index => $stat) {
+            $viewers = $viewerCounts[$index];
             $point = [
                 'createdAt' => $stat->getCreatedAt(),
-                'viewers' => (int) ($stat->getViewers() ?? 0),
+                'viewers' => $viewers,
                 'x' => $lastIndex === 0 ? 320.0 : 34 + ($index / $lastIndex) * 572,
-                'y' => 178 - (($stat->getViewers() ?? 0) / $maxViewers) * 146,
+                'y' => 178 - ($viewers / $maxViewers) * 146,
             ];
             $points[] = $point;
             $pathParts[] = sprintf('%s %.2f %.2f', $index === 0 ? 'M' : 'L', $point['x'], $point['y']);
@@ -114,7 +146,12 @@ class HomeController extends AbstractController
             ];
         }
 
-        return ['points' => $points, 'chartPath' => implode(' ', $pathParts), 'gridLines' => $gridLines];
+        return [
+            'points' => $points,
+            'chartPath' => implode(' ', $pathParts),
+            'gridLines' => $gridLines,
+            'language' => $useLanguageData ? $language : 'all',
+        ];
     }
 
 
@@ -150,6 +187,22 @@ class HomeController extends AbstractController
         $language = $request->query->get('language');
 
         if ($language === null) {
+            foreach ($request->getLanguages() as $acceptedLanguage) {
+                $acceptedLanguage = strtoupper(str_replace('-', '_', trim($acceptedLanguage)));
+                if ($acceptedLanguage === '' || $acceptedLanguage === '*') {
+                    continue;
+                }
+
+                if (in_array($acceptedLanguage, $availableLanguages, true)) {
+                    return $acceptedLanguage;
+                }
+
+                $baseLanguage = explode('_', $acceptedLanguage, 2)[0];
+                if (in_array($baseLanguage, $availableLanguages, true)) {
+                    return $baseLanguage;
+                }
+            }
+
             $defaultLanguage = $defaultLanguage === null ? null : strtoupper(trim($defaultLanguage));
 
             return $defaultLanguage !== null && in_array($defaultLanguage, $availableLanguages, true)

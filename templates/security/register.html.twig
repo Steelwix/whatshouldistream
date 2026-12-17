@@ -7,8 +7,8 @@
         <div class="container d-flex justify-content-center align-items-center" style="min-height: 70vh">
             <section class="card border-secondary rounded-4 shadow-lg bg-black bg-opacity-25 w-100" style="max-width: 480px">
                 <div class="card-body p-4 p-md-5">
-                    <p class="small fw-semibold text-info text-uppercase mb-2">Join the community</p>
-                    <h1 class="h2 fw-bold mb-4">Create an account</h1>
+                    <div class="small fw-semibold text-info text-uppercase mb-2">Join the community</div>
+                    <h1 class="mb-4">Create an account</h1>
 
                     {{ form_start(registrationForm, {attr: {class: 'd-grid gap-3'}}) }}
                         {{ form_errors(registrationForm) }}
@@ -19,7 +19,7 @@
                         <button class="btn btn-info text-white fw-semibold" type="submit">Create my account</button>
                     {{ form_end(registrationForm) }}
 
-                    <p class="text-white-50 mt-4 mb-0">Already have an account? <a href="{{ path('app_login') }}" class="link-info">Log in</a></p>
+                    <p class="mt-4 mb-0">Already have an account? <a href="{{ path('app_login') }}" class="link-info">Log in</a></p>
                 </div>
             </section>
         </div>
