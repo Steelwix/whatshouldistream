@@ -24,25 +24,19 @@ class HomeController extends AbstractController
         $language = $this->resolveLanguage($request, $languages, $defaultLanguage);
         $favoritesOnly = $user instanceof Users && $request->query->getBoolean('favoritesOnly');
         $searchQuery = $this->resolveSearchQuery($request);
-        $userId = $user instanceof Users ? $user->getId() : null;
-        [$games, $nextPage] = $this->getGamesPage($gameRepository, 1, $language, $userId, $favoritesOnly, $searchQuery);
 
         return $this->render('home/index.html.twig', [
-            'games' => $games,
             'languages' => $languages,
             'selectedLanguage' => $language ?? 'all',
             'favoritesOnly' => $favoritesOnly,
             'searchQuery' => $searchQuery ?? '',
-            'nextUrl' => $nextPage === null
-                ? null
-                : $this->generateUrl('app_games_page', ['page' => $nextPage, 'language' => $language ?? 'all'] + ($favoritesOnly ? ['favoritesOnly' => 1] : []) + ($searchQuery !== null ? ['q' => $searchQuery] : [])),
         ]);
     }
 
     #[Route('/games/page/{page}', name: 'app_games_page', requirements: ['page' => '\\d+'], methods: ['GET'])]
     public function gamesPage(int $page, Request $request, GameRepository $gameRepository, LanguageStatRepository $languageStatRepository): Response
     {
-        if ($page < 2) {
+        if ($page < 1) {
             throw $this->createNotFoundException();
         }
 
@@ -54,6 +48,21 @@ class HomeController extends AbstractController
         $searchQuery = $this->resolveSearchQuery($request);
         $userId = $user instanceof Users ? $user->getId() : null;
         [$games, $nextPage] = $this->getGamesPage($gameRepository, $page, $language, $userId, $favoritesOnly, $searchQuery);
+
+        $nextUrl = $nextPage === null
+            ? null
+            : $this->generateUrl('app_games_page', ['page' => $nextPage, 'language' => $language ?? 'all'] + ($favoritesOnly ? ['favoritesOnly' => 1] : []) + ($searchQuery !== null ? ['q' => $searchQuery] : []));
+
+        if ($page === 1) {
+            return $this->render('home/_games_frame.html.twig', [
+                'games' => $games,
+                'nextUrl' => $nextUrl,
+                'selectedLanguage' => $language ?? 'all',
+                'favoritesOnly' => $favoritesOnly,
+                'searchQuery' => $searchQuery ?? '',
+            ]);
+        }
+
         $response = $this->render('home/_game_cards.html.twig', [
             'games' => $games,
             'rankOffset' => ($page - 1) * self::PAGE_SIZE,
@@ -63,9 +72,7 @@ class HomeController extends AbstractController
         ]);
         $response->headers->set(
             'X-Next-Url',
-            $nextPage === null
-                ? ''
-                : $this->generateUrl('app_games_page', ['page' => $nextPage, 'language' => $language ?? 'all'] + ($favoritesOnly ? ['favoritesOnly' => 1] : []) + ($searchQuery !== null ? ['q' => $searchQuery] : [])),
+            $nextUrl ?? '',
         );
 
         return $response;

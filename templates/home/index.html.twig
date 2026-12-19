@@ -39,30 +39,16 @@
                 </form>
             </header>
 
-            {% if games is empty %}
-                <div class="alert alert-secondary border-secondary bg-black bg-opacity-25 p-4" role="status">
-                    {% if searchQuery %}
-                        No games found for “{{ searchQuery }}”.
-                    {% elseif favoritesOnly %}
-                        No favorite games yet. Star a game to add it to your list.
-                    {% elseif selectedLanguage == 'all' %}
-                        No game stats to display yet.
-                    {% else %}
-                        No stats available in {{ selectedLanguage|upper }} yet.
-                    {% endif %}
+            <turbo-frame
+                id="game-results"
+                src="{{ path('app_games_page', {page: 1, language: selectedLanguage, favoritesOnly: favoritesOnly ? 1 : 0, q: searchQuery}) }}"
+                loading="eager"
+            >
+                <div class="d-flex flex-column align-items-center gap-3 py-5 text-white-50" role="status" aria-live="polite">
+                    <span class="spinner-border text-info" aria-hidden="true"></span>
+                    <span>Loading games…</span>
                 </div>
-            {% else %}
-                <div id="game-list" class="d-grid gap-4 gap-lg-5">
-                    {% include 'home/_game_cards.html.twig' with {games: games, rankOffset: 0, selectedLanguage: selectedLanguage, favoritesOnly: favoritesOnly, searchQuery: searchQuery} only %}
-                </div>
-
-                {% if nextUrl %}
-                    <div class="text-center py-5" data-controller="infinite-scroll" data-infinite-scroll-url-value="{{ nextUrl }}">
-                        <span class="text-white-50" data-infinite-scroll-target="status">Scroll to load more games…</span>
-                        <button class="btn btn-outline-info btn-sm ms-2 d-none" type="button" data-infinite-scroll-target="retryButton" data-action="infinite-scroll#retry">Try again</button>
-                    </div>
-                {% endif %}
-            {% endif %}
+            </turbo-frame>
         </div>
     </main>
 {% endblock %}

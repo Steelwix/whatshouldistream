@@ -26,6 +26,24 @@ class GameRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** @return Game[] */
+    public function searchByName(string $query, int $limit = 20): array
+    {
+        $query = trim($query);
+        if ($query === '') {
+            return [];
+        }
+
+        return $this->createQueryBuilder('g')
+            ->andWhere('LOWER(g.name) LIKE :query')
+            ->setParameter('query', '%'.mb_strtolower($query).'%')
+            ->orderBy('g.name', 'ASC')
+            ->addOrderBy('g.id', 'ASC')
+            ->setMaxResults(max(1, min($limit, 50)))
+            ->getQuery()
+            ->getResult();
+    }
+
     public function findLatestGameByViewerCount(): ?Game
     {
         $sql = <<<'SQL'
@@ -80,7 +98,7 @@ class GameRepository extends ServiceEntityRepository
     {
         if ($language === null) {
             $sql = <<<'SQL'
-            SELECT g.id
+            SELECT g.id AS game_id, current_stat.id AS stat_id
             FROM game g
             INNER JOIN stat current_stat ON current_stat.game_id = g.id
             WHERE NOT EXISTS (
@@ -103,7 +121,7 @@ class GameRepository extends ServiceEntityRepository
             SQL;
         } else {
             $sql = <<<'SQL'
-            SELECT g.id
+            SELECT g.id AS game_id, current_stat.id AS stat_id
             FROM game g
             INNER JOIN stat current_stat ON current_stat.game_id = g.id
             LEFT JOIN language_stat current_language_stat
@@ -166,7 +184,7 @@ class GameRepository extends ServiceEntityRepository
             $types['search'] = ParameterType::STRING;
         }
 
-        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
             $sql,
             $params,
             $types + ($language === null ? [] : [
@@ -174,16 +192,20 @@ class GameRepository extends ServiceEntityRepository
             ]),
         );
 
-        if ($ids === []) {
+        if ($rows === []) {
             return [];
         }
 
+        $ids = array_column($rows, 'game_id');
+        $statIds = array_column($rows, 'stat_id');
+
         $games = $this->createQueryBuilder('g')
             ->select('DISTINCT g, stat, languageStat')
-            ->leftJoin('g.stats', 'stat')
+            ->innerJoin('g.stats', 'stat', 'WITH', 'stat.id IN (:statIds)')
             ->leftJoin('stat.languageStats', 'languageStat')
             ->andWhere('g.id IN (:ids)')
             ->setParameter('ids', $ids)
+            ->setParameter('statIds', $statIds)
             ->getQuery()
             ->getResult();
 

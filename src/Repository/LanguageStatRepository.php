@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Game;
 use App\Entity\LanguageStat;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -34,6 +35,26 @@ class LanguageStatRepository extends ServiceEntityRepository
         sort($languages, SORT_STRING);
 
         return $languages;
+    }
+
+    /** @return string[] */
+    public function findDistinctLanguagesForGame(Game $game): array
+    {
+        $rows = $this->createQueryBuilder('languageStat')
+            ->select('DISTINCT languageStat.language AS language')
+            ->innerJoin('languageStat.stat', 'stat')
+            ->andWhere('stat.game = :game')
+            ->setParameter('game', $game)
+            ->orderBy('languageStat.language', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+
+        $languages = array_map(
+            static fn (string $language): string => strtoupper(trim($language)),
+            array_column($rows, 'language'),
+        );
+
+        return array_values(array_unique($languages));
     }
 
 //    /**

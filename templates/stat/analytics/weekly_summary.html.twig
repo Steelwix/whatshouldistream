@@ -1,0 +1,60 @@
+<turbo-frame id="analytics-weekly-{{ game.id }}">
+    <section class="card graph-card shadow-lg rounded-4 mt-4" aria-label="Weekly SAP summary for {{ game.name }}">
+        <div class="card-body">
+            <h3 class="h4">Weekly averages · {{ selectedLanguage == 'all' ? 'Global' : selectedLanguage }}</h3>
+            <div class="btn-group mb-3" role="group" aria-label="Choose weekly graph metric">
+                {% for metric, label in {'score': 'SAP', 'viewers': 'Average viewers', 'streamers': 'Average streamers'} %}
+                    <a
+                        class="btn btn-sm {{ selectedMetric == metric ? 'btn-info text-white' : 'btn-outline-secondary' }}"
+                        href="{{ path('app_analytics_weekly_summary', {id: game.id, language: selectedLanguage, metric: metric}) }}"
+                        data-turbo-frame="analytics-weekly-{{ game.id }}"
+                    >{{ label }}</a>
+                {% endfor %}
+            </div>
+            {% if bestDay %}
+                <p>Best average day by {{ metricLabel|lower }}: {{ bestDay.day|capitalize }} ({{ bestDay[selectedMetric]|number_format(2, '.', ',') }}).</p>
+            {% else %}
+                <p>No historical data is available for this game yet.</p>
+            {% endif %}
+
+            <div class="row g-3 align-items-start">
+                <div class="col-12 col-lg-6">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr><th>Day</th><th>Average SAP</th><th>Average viewers</th><th>Average streamers</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for point in weekData %}
+                                    <tr>
+                                        <th scope="row">{{ point.day|capitalize }}</th>
+                                        <td>{{ point.samples == 0 ? '—' : point.score|number_format(2, '.', ',') }}</td>
+                                        <td>{{ point.samples == 0 ? '—' : point.viewers|number_format(0, '.', ',') }}</td>
+                                        <td>{{ point.samples == 0 ? '—' : point.streamers|number_format(0, '.', ',') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="table-responsive">
+                        <svg viewBox="0 0 800 340" class="w-100" role="img" aria-label="{{ metricLabel }} across the seven days for {{ game.name }}">
+                            {% for line in gridLines %}
+                                <line x1="55" y1="{{ line.y }}" x2="755" y2="{{ line.y }}" stroke="#cbd5e1" stroke-opacity=".2" />
+                                <text x="48" y="{{ line.y - 5 }}" text-anchor="end" fill="#f8fafc" font-size="12">{{ line.value|number_format(0, '.', ',') }}</text>
+                            {% endfor %}
+                            <path d="{{ chartPath }}" fill="none" stroke="#a970ff" stroke-width="3" />
+                            {% for point in chartPoints %}
+                                <circle cx="{{ point.x }}" cy="{{ point.y }}" r="5" fill="#a970ff">
+                                    <title>{{ point.day|capitalize }} · {% if point.samples == 0 %}No data{% else %}{{ point[selectedMetric]|number_format(2, '.', ',') }} {{ metricLabel|lower }}{% endif %}</title>
+                                </circle>
+                                <text x="{{ point.x }}" y="305" text-anchor="middle" fill="#f8fafc" font-size="12">{{ point.day|slice(0, 3)|capitalize }}</text>
+                            {% endfor %}
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</turbo-frame>

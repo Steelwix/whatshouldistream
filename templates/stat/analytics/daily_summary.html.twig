@@ -1,0 +1,73 @@
+<turbo-frame id="analytics-summary-{{ game.id }}">
+    <section class="card graph-card shadow-lg rounded-4" aria-label="Daily summary for {{ game.name }}">
+        <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+            <div class="btn-group flex-wrap" role="group" aria-label="Choose day">
+                {% for availableDay in days %}
+                    <a
+                        class="btn btn-sm {{ availableDay == day ? 'btn-info text-white' : 'btn-outline-secondary' }}"
+                        href="{{ path('app_analytics_daily_summary', {id: game.id, day: availableDay, language: selectedLanguage}) }}"
+                        data-turbo-frame="analytics-summary-{{ game.id }}"
+                    >{{ availableDay|slice(0, 3)|capitalize }}</a>
+                {% endfor %}
+            </div>
+
+            <form
+                method="get"
+                action="{{ path('app_analytics_daily_summary', {id: game.id}) }}"
+                class="d-flex align-items-end gap-2"
+                data-turbo-frame="analytics-summary-{{ game.id }}"
+            >
+                <input type="hidden" name="day" value="{{ day }}">
+                <div>
+                    <label for="analytics-language-{{ game.id }}" class="form-label mb-1">Language</label>
+                    <select id="analytics-language-{{ game.id }}" name="language" class="form-select form-select-sm">
+                        <option value="all" {{ selectedLanguage == 'all' ? 'selected' : '' }}>Global</option>
+                        {% for language in availableLanguages %}
+                            <option value="{{ language }}" {{ selectedLanguage == language ? 'selected' : '' }}>{{ language }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-info btn-sm text-white">Update</button>
+            </form>
+        </div>
+
+        {% if hours is empty %}
+            <p>No stats are available for {{ day }} in this scope.</p>
+        {% else %}
+            <p>
+                Best average SAP: {{ '%02d:00'|format(bestHour.hour) }}
+                ({{ bestHour.score|number_format(2, '.', ',') }}) ·
+                Lowest average SAP: {{ '%02d:00'|format(worstHour.hour) }}
+                ({{ worstHour.score|number_format(2, '.', ',') }})
+            </p>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Hour</th><th>Samples</th><th>Avg viewers</th><th>Avg streamers</th><th>Avg SAP</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for hour in hours %}
+                            <tr>
+                                <td>{{ '%02d:00'|format(hour.hour) }}</td>
+                                <td>{{ hour.samples }}</td>
+                                <td>{{ hour.viewers|number_format(0, '.', ',') }}</td>
+                                <td>{{ hour.streamers|number_format(0, '.', ',') }}</td>
+                                <td>{{ hour.score|number_format(2, '.', ',') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        </div>
+    </section>
+
+    <turbo-frame
+        id="analytics-weekly-{{ game.id }}"
+        src="{{ path('app_analytics_weekly_summary', {id: game.id, language: selectedLanguage}) }}"
+        loading="eager"
+    >
+        <p>Loading weekly summary…</p>
+    </turbo-frame>
+</turbo-frame>

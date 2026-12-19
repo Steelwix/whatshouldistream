@@ -5,8 +5,42 @@
     <main class="container py-5">
         <h1>Analytics</h1>
 
-        <turbo-frame id="analytics-summary" src="{{ path('app_analytics_summary') }}" loading="eager">
-            <p>Loading summary…</p>
-        </turbo-frame>
+        <form method="get" action="{{ path('app_analytics') }}" class="row g-2 align-items-end mb-4">
+            <div class="col-12 col-md-8 col-lg-6">
+                <label for="analytics-game-search" class="form-label">Search for a game</label>
+                <input
+                    id="analytics-game-search"
+                    type="search"
+                    name="q"
+                    value="{{ searchQuery }}"
+                    class="form-control"
+                    placeholder="e.g. Balatro"
+                    required
+                >
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-info text-white">Search</button>
+            </div>
+        </form>
+
+        {% if searchQuery is not empty %}
+            {% if games is empty %}
+                <p>No games found for “{{ searchQuery }}”.</p>
+            {% else %}
+                {% for game in games %}
+                    <section class="mb-5">
+                        <h2>{{ game.name }}</h2>
+                        <turbo-frame
+                            id="analytics-summary-{{ game.id }}"
+                            src="{{ path('app_analytics_daily_summary', {id: game.id}) }}"
+                            loading="eager"
+                        >
+                            <p>Loading daily summary…</p>
+                        </turbo-frame>
+                    </section>
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+
     </main>
 {% endblock %}

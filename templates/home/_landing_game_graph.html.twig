@@ -24,7 +24,7 @@
                     <div class="small text-white-50">Latest {{ graph.language == 'all' ? '' : graph.language|upper ~ ' ' }}viewers</div>
                     <div class="h3 fw-bold text-info mb-0">{{ latestPoint.viewers|number_format(0, '.', ',') }}</div>
                 </div>
-                <span class="small text-white-50">{{ graph.points|length }} data points</span>
+{#                <span class="small text-white-50">{{ graph.points|length }} data points</span>#}
             </div>
 
             <div class="graph-chart-wrap landing-game-chart-wrap">
