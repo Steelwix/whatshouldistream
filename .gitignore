@@ -9,6 +9,7 @@
 /var/
 /vendor/
 /.idea
+/compose.prod.yaml
 ###< symfony/framework-bundle ###
 
 ###> symfony/asset-mapper ###
