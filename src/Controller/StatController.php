@@ -104,7 +104,9 @@ final class StatController extends AbstractController
                 $dailyExtremes[$dateKey] = [
                     'date' => $date,
                     'min' => null,
+                    'minAt' => null,
                     'max' => null,
+                    'maxAt' => null,
                     'samples' => 0,
                 ];
             }
@@ -116,12 +118,14 @@ final class StatController extends AbstractController
                 }
 
                 $value = $point[$selectedMetric];
-                $dailyExtremes[$dateKey]['min'] = $dailyExtremes[$dateKey]['min'] === null
-                    ? $value
-                    : min($dailyExtremes[$dateKey]['min'], $value);
-                $dailyExtremes[$dateKey]['max'] = $dailyExtremes[$dateKey]['max'] === null
-                    ? $value
-                    : max($dailyExtremes[$dateKey]['max'], $value);
+                if ($dailyExtremes[$dateKey]['min'] === null || $value < $dailyExtremes[$dateKey]['min']) {
+                    $dailyExtremes[$dateKey]['min'] = $value;
+                    $dailyExtremes[$dateKey]['minAt'] = $point['createdAt'];
+                }
+                if ($dailyExtremes[$dateKey]['max'] === null || $value > $dailyExtremes[$dateKey]['max']) {
+                    $dailyExtremes[$dateKey]['max'] = $value;
+                    $dailyExtremes[$dateKey]['maxAt'] = $point['createdAt'];
+                }
                 ++$dailyExtremes[$dateKey]['samples'];
             }
 
@@ -136,8 +140,6 @@ final class StatController extends AbstractController
             : array_column($points, $selectedMetric);
         $maxValue = $values === [] ? 1 : max(1, ...$values);
         $pathParts = [];
-        $lowPathParts = [];
-        $highPathParts = [];
         $gridLines = [];
 
         foreach ([0, 0.25, 0.5, 0.75, 1] as $fraction) {
@@ -158,9 +160,8 @@ final class StatController extends AbstractController
 
                 $point['minY'] = 178 - ($point['min'] / $maxValue) * 146;
                 $point['maxY'] = 178 - ($point['max'] / $maxValue) * 146;
-                $command = $previousHasData ? 'L' : 'M';
-                $lowPathParts[] = sprintf('%s %.2f %.2f', $command, $point['x'], $point['minY']);
-                $highPathParts[] = sprintf('%s %.2f %.2f', $command, $point['x'], $point['maxY']);
+                $pathParts[] = sprintf('%s %.2f %.2f', $previousHasData ? 'L' : 'M', $point['x'], $point['minY']);
+                $pathParts[] = sprintf('L %.2f %.2f', $point['x'], $point['maxY']);
                 $previousHasData = true;
             }
             unset($point);
@@ -180,8 +181,6 @@ final class StatController extends AbstractController
             'rangePoints' => $rangePoints ?? [],
             'selectedRange' => $selectedRange,
             'chartPath' => implode(' ', $pathParts),
-            'lowChartPath' => implode(' ', $lowPathParts),
-            'highChartPath' => implode(' ', $highPathParts),
             'gridLines' => $gridLines,
             'selectedLanguage' => $selectedLanguage,
             'selectedMetric' => $selectedMetric,
@@ -407,6 +406,11 @@ final class StatController extends AbstractController
             static fn (array $best, array $current): array => $current[$selectedMetric] > $best[$selectedMetric] ? $current : $best,
             $daysWithData[0],
         );
+        $bestSapDay = $daysWithData === [] ? null : array_reduce(
+            $daysWithData,
+            static fn (array $best, array $current): array => $current['score'] > $best['score'] ? $current : $best,
+            $daysWithData[0],
+        );
 
         return $this->render('stat/analytics/weekly_summary.html.twig', [
             'game' => $game,
@@ -418,6 +422,7 @@ final class StatController extends AbstractController
             'chartPath' => implode(' ', $pathParts),
             'gridLines' => $gridLines,
             'bestDay' => $bestDay,
+            'bestSapDay' => $bestSapDay,
         ]);
     }
 

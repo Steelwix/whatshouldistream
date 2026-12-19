@@ -12,7 +12,11 @@
                 {% endfor %}
             </div>
             {% if bestDay %}
-                <p>Best average day by {{ metricLabel|lower }}: {{ bestDay.day|capitalize }} ({{ bestDay[selectedMetric]|number_format(2, '.', ',') }}).</p>
+                {% if selectedMetric == 'score' %}
+                    <p>Best average day by SAP: {{ bestDay.day|capitalize }} ({{ bestDay.score|number_format(2, '.', ',') }}).</p>
+                {% else %}
+                    <p>Maximum average {{ selectedMetric }} on {{ bestDay.day|capitalize }} ({{ bestDay[selectedMetric]|number_format(2, '.', ',') }}).</p>
+                {% endif %}
             {% else %}
                 <p>No historical data is available for this game yet.</p>
             {% endif %}
@@ -26,8 +30,9 @@
                             </thead>
                             <tbody>
                                 {% for point in weekData %}
-                                    <tr>
-                                        <th scope="row">{{ point.day|capitalize }}</th>
+                            {% set isBestSap = bestSapDay and point.samples > 0 and point.score == bestSapDay.score %}
+                            <tr class="{{ isBestSap ? 'score-spark' : '' }}">
+                                <th scope="row">{{ point.day|capitalize }}</th>
                                         <td>{{ point.samples == 0 ? '—' : point.score|number_format(2, '.', ',') }}</td>
                                         <td>{{ point.samples == 0 ? '—' : point.viewers|number_format(0, '.', ',') }}</td>
                                         <td>{{ point.samples == 0 ? '—' : point.streamers|number_format(0, '.', ',') }}</td>

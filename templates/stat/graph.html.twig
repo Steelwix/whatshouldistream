@@ -67,10 +67,7 @@
                 {% else %}
                     <div class="graph-summary d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
                         {% if selectedRange == '7d' %}
-                            <div class="graph-legend d-flex flex-wrap gap-3">
-                                <span><span class="graph-legend-dot"></span> Daily high</span>
-                                <span><span class="graph-legend-dot" style="background:#22d3ee"></span> Daily low</span>
-                            </div>
+                            <div class="graph-legend"><span class="graph-legend-dot"></span> {{ metricLabel }} · {{ selectedLanguage == 'all' ? 'General' : selectedLanguage|upper }}</div>
                         {% else %}
                             {% set latestPoint = points|last %}
                             <div>
@@ -87,16 +84,14 @@
                                 <text x="28" y="{{ gridLine.y - 4 }}" text-anchor="end" class="graph-axis-label">{{ gridLine.value|number_format(0, '.', ',') }}</text>
                             {% endfor %}
                             {% if selectedRange == '7d' %}
-                                <path d="{{ highChartPath }}" fill="none" stroke="#a970ff" stroke-width="2" />
-                                <path d="{{ lowChartPath }}" fill="none" stroke="#22d3ee" stroke-width="2" />
+                                <path d="{{ chartPath }}" class="graph-line" />
                                 {% for point in rangePoints %}
                                     {% if point.samples > 0 %}
-                                        <line x1="{{ point.x }}" y1="{{ point.maxY }}" x2="{{ point.x }}" y2="{{ point.minY }}" stroke="#cbd5e1" stroke-opacity=".7" />
-                                        <circle cx="{{ point.x }}" cy="{{ point.maxY }}" r="4" fill="#a970ff">
-                                            <title>{{ point.date|date('M j') }} high · {{ point.max|number_format(0, '.', ',') }} {{ metricLabel|lower }}</title>
+                                        <circle cx="{{ point.x }}" cy="{{ point.maxY }}" r="4" class="graph-point">
+                                            <title>{{ point.maxAt|date('M j, H:i') }} · {{ point.max|number_format(0, '.', ',') }} {{ metricLabel|lower }}</title>
                                         </circle>
-                                        <circle cx="{{ point.x }}" cy="{{ point.minY }}" r="4" fill="#22d3ee">
-                                            <title>{{ point.date|date('M j') }} low · {{ point.min|number_format(0, '.', ',') }} {{ metricLabel|lower }}</title>
+                                        <circle cx="{{ point.x }}" cy="{{ point.minY }}" r="4" class="graph-point">
+                                            <title>{{ point.minAt|date('M j, H:i') }} · {{ point.min|number_format(0, '.', ',') }} {{ metricLabel|lower }}</title>
                                         </circle>
                                     {% endif %}
                                     <text x="{{ point.x }}" y="207" text-anchor="middle" class="graph-axis-label">{{ point.date|date('M j') }}</text>

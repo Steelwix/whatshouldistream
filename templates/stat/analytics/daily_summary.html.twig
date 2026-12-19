@@ -48,7 +48,8 @@
                     </thead>
                     <tbody>
                         {% for hour in hours %}
-                            <tr>
+                            {% set isBestSap = hour.score == bestHour.score %}
+                            <tr class="{{ isBestSap ? 'score-spark' : '' }}">
                                 <td>{{ '%02d:00'|format(hour.hour) }}</td>
                                 <td>{{ hour.samples }}</td>
                                 <td>{{ hour.viewers|number_format(0, '.', ',') }}</td>
