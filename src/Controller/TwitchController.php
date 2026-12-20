@@ -12,14 +12,12 @@
     use Symfony\Component\HttpFoundation\Request;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\Routing\Attribute\Route;
-    use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
     use Symfony\Component\Security\Http\Authentication\UserAuthenticatorInterface;
     #[AllowDynamicProperties]
     class TwitchController  extends AbstractController
     {
         public function __construct(
             private readonly TwitchAuthService $twitchAuthService,
-            private readonly UrlGeneratorInterface $urlGenerator,
             private readonly TwitchApiService $twitchApiService,
             private readonly TwitchUserService $twitchUserService,
             private readonly UserAuthenticatorInterface $authenticator,
@@ -42,11 +40,7 @@
 
             $params = [
                 'client_id' => $this->twitchAuthService->getClientId(),
-                'redirect_uri' => $this->urlGenerator->generate(
-                    'app_twitch_callback',
-                    [],
-                    UrlGeneratorInterface::ABSOLUTE_URL
-                ),
+                'redirect_uri' => $this->twitchAuthService->getRedirectUri(),
                 'response_type' => 'code',
                 'scope' => '',
 //                'state' => '',

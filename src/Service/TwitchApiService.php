@@ -4,7 +4,6 @@
 
     use App\Entity\Game;
     use Psr\Cache\InvalidArgumentException;
-    use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
     use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
     use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
@@ -21,7 +20,6 @@
         public function __construct(
             private HttpClientInterface $client,
             private readonly TwitchAuthService $twitchAuthService,
-            private readonly UrlGeneratorInterface $urlGenerator,
             private string $clientId,
             private string $clientSecret,
 
@@ -118,11 +116,7 @@
                     'client_secret' => $this->clientSecret,
                     'code' => $code,
                     'grant_type' => 'authorization_code',
-                    'redirect_uri' => $this->urlGenerator->generate(
-                        'app_twitch_callback',
-                        [],
-                        UrlGeneratorInterface::ABSOLUTE_URL
-                    ),
+                    'redirect_uri' => $this->twitchAuthService->getRedirectUri(),
                 ],
             ]);
 

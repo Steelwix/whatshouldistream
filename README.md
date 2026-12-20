@@ -58,6 +58,7 @@ DEFAULT_URI=https://whatshouldistream.org
 MAILER_DSN=REMPLACER_PAR_LE_DSN_SMTP_DE_PRODUCTION
 TWITCH_CLIENT=REMPLACER_PAR_LE_CLIENT_ID_TWITCH
 TWITCH_SECRET=REMPLACER_PAR_LE_SECRET_TWITCH
+TWITCH_REDIRECT_URI=https://whatshouldistream.org/twitch/callback
 ```
 
 Générer une valeur pour `APP_SECRET` :
@@ -67,6 +68,8 @@ openssl rand -hex 32
 ```
 
 Le mot de passe présent dans `DATABASE_URL` doit être identique à `MARIADB_PASSWORD` dans `compose.prod.yaml`. Si le mot de passe contient des caractères réservés aux URL, les encoder dans `DATABASE_URL`.
+
+`TWITCH_REDIRECT_URI` doit correspondre exactement à l’URL de callback déclarée dans la console Twitch. En local, utiliser `http://localhost:8080/twitch/callback` ; en production, utiliser `https://whatshouldistream.org/twitch/callback`.
 
 Protéger le fichier :
 

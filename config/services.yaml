@@ -23,6 +23,7 @@ services:
         arguments:
             $clientId:     '%env(TWITCH_CLIENT)%'
             $clientSecret: '%env(TWITCH_SECRET)%'
+            $redirectUri:  '%env(TWITCH_REDIRECT_URI)%'
 
     App\Service\TwitchApiService:
         arguments:

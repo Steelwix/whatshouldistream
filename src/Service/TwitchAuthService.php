@@ -18,6 +18,7 @@
             private HttpClientInterface $client,
             private string $clientId,
             private string $clientSecret,
+            private string $redirectUri,
         ) {
         }
 
@@ -29,6 +30,11 @@
         public function getClientSecret(): string
         {
             return $this->clientSecret;
+        }
+
+        public function getRedirectUri(): string
+        {
+            return $this->redirectUri;
         }
 
         /**
