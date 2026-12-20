@@ -8,6 +8,7 @@
     use Doctrine\ORM\Mapping as ORM;
 
     #[ORM\Entity(repositoryClass: StatRepository::class)]
+    #[ORM\Table(indexes: [new ORM\Index(name: 'IDX_STAT_GAME_CREATED_ID', columns: ['game_id', 'created_at', 'id'])])]
     class Stat
     {
         #[ORM\Id]

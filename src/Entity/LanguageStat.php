@@ -6,6 +6,10 @@ use App\Repository\LanguageStatRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LanguageStatRepository::class)]
+#[ORM\Table(indexes: [
+    new ORM\Index(name: 'IDX_LANGUAGE_STAT_LANGUAGE', columns: ['language']),
+    new ORM\Index(name: 'IDX_LANGUAGE_STAT_STAT_LANG_ID', columns: ['stat_id', 'language', 'id']),
+])]
 class LanguageStat
 {
     #[ORM\Id]

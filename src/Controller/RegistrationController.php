@@ -19,27 +19,27 @@ final class RegistrationController extends AbstractController
     ) {
     }
 
-    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(Request $request): Response
-    {
-        $user = new Users();
-        $form = $this->createForm(RegistrationFormType::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
-
-            $this->entityManager->persist($user);
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'Your account has been created. You can now log in.');
-
-            return $this->redirectToRoute('app_login');
-        }
-
-        return $this->render('security/register.html.twig', [
-            'registrationForm' => $form,
-        ]);
-    }
+//    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
+//    public function register(Request $request): Response
+//    {
+//        $user = new Users();
+//        $form = $this->createForm(RegistrationFormType::class, $user);
+//        $form->handleRequest($request);
+//
+//        if ($form->isSubmitted() && $form->isValid()) {
+//            $plainPassword = $form->get('plainPassword')->getData();
+//            $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+//
+//            $this->entityManager->persist($user);
+//            $this->entityManager->flush();
+//
+//            $this->addFlash('success', 'Your account has been created. You can now log in.');
+//
+//            return $this->redirectToRoute('app_login');
+//        }
+//
+//        return $this->render('security/register.html.twig', [
+//            'registrationForm' => $form,
+//        ]);
+//    }
 }

@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: GameRepository::class)]
+#[ORM\Table(indexes: [new ORM\Index(name: 'IDX_GAME_TWITCH_ID', columns: ['twitch_id'])])]
 class Game
 {
     #[ORM\Id]
